@@ -21,7 +21,7 @@ export const TODO = (note: string): string => `TODO: ${note}`;
 
 export const decisions = {
   /** Домен с https://, без слеша в конце. Варианты из ТЗ: alexkey.com, askalexkey.com, alexkey.co */
-  siteUrl: TODO('домен сайта, напр. https://alexkey.com'),
+  siteUrl: 'https://alexkey.tech',
 
   /** Email в подвале и в Privacy. Формы в MVP нет — только ссылка mailto. */
   email: 'info@gocoding.tech',
@@ -35,13 +35,13 @@ export const decisions = {
     linkedin: 'https://www.linkedin.com/in/kzhuchkov/',
   },
 
-  /** GA4 Measurement ID, вида G-XXXXXXXXXX. */
-  ga4Id: TODO('GA4 Measurement ID'),
+  /** GA4 Measurement ID, вида G-XXXXXXXXXX. Необязательный (25.12): пусто — GA4 не грузится, запуск не блокирует. */
+  ga4Id: '',
 
   /**
    * Meta Pixel — реклама в Facebook и Instagram (решение 25.12). ID из Meta Events Manager, только цифры.
    * Необязательный: пусто — пикселя нет. События: PageView на всех страницах, Lead на /book/thanks и /call/booked,
-   * Contact — клик на демо-урок. С ID в Privacy появляется абзац о рекламных cookie (ждёт юриста).
+   * Contact — клик на демо-урок. С ID в Privacy появляется абзац о рекламных cookie.
    */
   metaPixelId: '',
   /** Подтверждение домена в Meta Business Manager: значение тега facebook-domain-verification. Пусто — тега нет. */
@@ -51,20 +51,23 @@ export const decisions = {
   demoFormUrl: 'https://profitforafterschool.com/contact/?demo=true',
   companySite: 'https://profitforafterschool.com',
 
-  /** Юрлицо оператора сайта — подвал, Privacy, Terms. [ждёт: юрист] */
+  /** Юрлицо оператора сайта — подвал, Privacy, Terms (ТЗ: ArgoPrep Center LLC, DBA GoCoding). */
   operator: {
-    /** Строка в подвале после «© 2026 ·». Рекомендация ТЗ: ArgoPrep Center LLC (DBA GoCoding). */
-    footerLine: TODO('строка оператора для подвала — после ответа юриста'),
+    /** Строка в подвале после «© 2026 ·» (ТЗ: ArgoPrep Center LLC, DBA GoCoding — договоры, счета, оплата). */
+    footerLine: 'ArgoPrep Center LLC (DBA GoCoding)',
     /** Полное наименование для Privacy и Terms. */
-    legalName: TODO('юрлицо оператора для Privacy и Terms'),
-    /** Почтовый адрес для Privacy/Terms (если юрист скажет, что нужен — иначе оставить пустой строкой ''). */
-    address: TODO('почтовый адрес оператора или пустая строка'),
-    /** Штат, право которого применяется в Terms. */
-    governingLaw: TODO('штат для Terms (governing law)'),
+    legalName: 'ArgoPrep Center LLC (DBA GoCoding)',
+    /** Почтовый адрес для Privacy и Terms. Пустая строка — без адреса, контакт — email. */
+    address: '',
+    /** Право, которое применяется в Terms (GoCoding — Brooklyn, NY). */
+    governingLaw: 'the State of New York',
   },
 
-  /** Дата «ок» юриста по Privacy и Terms (YYYY-MM-DD) — она же «Last updated». */
-  legalApprovedOn: TODO('дата ок юриста по Privacy и Terms, YYYY-MM-DD'),
+  /**
+   * «Last updated» в Privacy и Terms (YYYY-MM-DD). Тексты составлены без юриста по стандартной практике (решение 25.12):
+   * при любой правке Privacy или Terms — обновить дату.
+   */
+  legalApprovedOn: '2026-12-25',
 
   /** Фото. Файлы кладём в src/assets/photos/. Дети — только со спины или с письменным согласием. */
   photos: {

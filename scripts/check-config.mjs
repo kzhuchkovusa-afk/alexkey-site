@@ -33,7 +33,7 @@ const todos = [];
 
 /* 1b. Optional values: guarantees and season dates (task 08), Meta Pixel — empty means off, not a TODO */
 const unset = [];
-for (const key of ['metaPixelId', 'metaDomainVerification']) if (decisions[key] === '') unset.push(`decisions.${key}`);
+for (const key of ['ga4Id', 'metaPixelId', 'metaDomainVerification']) if (decisions[key] === '') unset.push(`decisions.${key}`);
 for (const group of ['guarantees', 'urgency']) {
   (function walk(obj, prefix) {
     for (const [k, v] of Object.entries(obj)) {

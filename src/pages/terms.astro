@@ -4,7 +4,10 @@ import Ph from '../components/ui/Ph.astro';
 import { decisions } from '../site.config';
 import { val } from '../lib/env';
 
-/** Terms of Use — DRAFT for the lawyer. Whole text — [review]. */
+/**
+ * Terms of Use. Written without a lawyer, on standard practice (decision 25.12); governing law — New York (GoCoding,
+ * Brooklyn). Calls and texts — the program terms SMS providers ask for. Any change — update decisions.legalApprovedOn.
+ */
 const email = val(decisions.email);
 ---
 
@@ -25,6 +28,20 @@ const email = val(decisions.email);
   <p>
     Articles and examples on this site are for general information. They are not legal, financial or professional advice, and
     results in your center depend on many factors. We do not promise specific enrollment or revenue results.
+  </p>
+
+  <h2>Calls and text messages</h2>
+  <p>
+    When you send a form on this site with your phone number, you agree that Alex Key and the GoCoding for Business team may call
+    or text you about your request, the free book and our services. Message frequency varies. Message and data rates may apply.
+    Reply STOP to stop texts, or HELP for help. Consent to texts is not a condition of any purchase. Carriers are not liable for
+    delayed or undelivered messages. See the <a href="/privacy">Privacy Policy</a> for how we handle your number.
+  </p>
+
+  <h2>The free book</h2>
+  <p>
+    The book No-Marketer Marketing is free for your own use and for your team. Please do not sell it, republish it or post the
+    file publicly; share the link to this site instead.
   </p>
 
   <h2>Content</h2>

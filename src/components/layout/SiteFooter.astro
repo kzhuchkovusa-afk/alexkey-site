@@ -5,7 +5,7 @@ import { decisions } from '../../site.config';
 import { navigation } from '../../copy/shared';
 import { isTodo, showPending, val } from '../../lib/env';
 
-/** Footer (board 05): ink; no big name; © year · operator line [ждёт: юрист]. */
+/** Footer (board 05): ink; no big name; © year · operator line (site.config.ts → operator.footerLine). */
 const year = new Date().getFullYear();
 const email = val(decisions.email);
 // LinkedIn is under the native name: not in the footer, only on /about and in schema.org sameAs.

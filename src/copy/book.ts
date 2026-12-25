@@ -25,8 +25,9 @@ export const book = {
     submit: 'Get the free book',
     note: 'No card. The PDF opens right after you submit.',
     consent:
-      'By clicking “Get the free book,” you agree that Alex Key and the GoCoding for Business team may contact you by email, phone or text about the book and our services. Message and data rates may apply. Reply STOP to opt out.',
+      'By clicking “Get the free book,” you agree that Alex Key and the GoCoding for Business team may contact you by email, phone or text about the book and our services. Message frequency varies. Message and data rates may apply. Consent is not a condition of purchase. Reply STOP to opt out, HELP for help.',
     privacy: 'Privacy Policy',
+    terms: 'Terms',
   },
 
   whoTitle: "Who it's for",

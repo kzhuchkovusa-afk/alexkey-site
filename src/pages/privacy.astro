@@ -1,18 +1,23 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import Ph from '../components/ui/Ph.astro';
-import Pending from '../components/ui/Pending.astro';
 import { decisions } from '../site.config';
 import { isOn, showPending, val } from '../lib/env';
 
 /**
- * Privacy Policy — DRAFT for the lawyer (TZ: operator ArgoPrep Center LLC (GoCoding) [ждёт: юрист];
- * what we collect: call requests, book downloads, analytics; requests are stored by Netlify — decision 28.10).
- * Whole text — [review].
+ * Privacy Policy. Operator — ArgoPrep Center LLC (DBA GoCoding), TZ. Written without a lawyer, on standard practice
+ * (decision 25.12): what the forms collect, texts (carrier wording for SMS registration), Netlify, GA4 and the
+ * Meta Pixel. The GA4 and Meta paragraphs appear only when their IDs are set in site.config.ts (locally always).
+ * Any change here — update decisions.legalApprovedOn.
  */
 const email = val(decisions.email);
-// Ads paragraph (25.12) — with the Meta Pixel ID on the site; locally always, for review. [review] — for the lawyer.
+const ga = Boolean(decisions.ga4Id) || showPending;
 const pixel = Boolean(decisions.metaPixelId) || showPending;
+const processors = [
+  'Requests from the forms on this website are stored by Netlify, our website host.',
+  ga && 'Analytics data is processed by Google.',
+  pixel && 'Ad measurement data is processed by Meta.',
+].filter(Boolean);
 ---
 
 <Legal title="Privacy Policy" description="What this website collects, why, and where it goes." page="privacy">
@@ -25,55 +30,71 @@ const pixel = Boolean(decisions.metaPixelId) || showPending;
   <ul>
     <li>
       <strong>Call requests.</strong> When you request a call, we collect your name, your center’s name, your email and phone
-      number, and what you need help with. We use them to contact you about your request and our services by email, phone or
-      text. You can opt out of texts by replying STOP.
+      number, and what you need help with.
     </li>
+    {
+      isOn('bookPage') && (
+        <li>
+          <strong>Book download.</strong> When you download our free book, we collect your email address and phone number.
+        </li>
+      )
+    }
     <li>
       <strong>Demo lesson requests.</strong> The “Get a free demo lesson” buttons take you to the GoCoding for Business form on
       profitforafterschool.com. Information you enter there is handled under that site’s privacy policy.
     </li>
-    <li>
-      <strong>Analytics.</strong> We use Google Analytics to understand how the site is used: pages viewed, buttons clicked, device
-      and browser type, approximate location. Google Analytics uses cookies.
-    </li>
-    <li>
-      <strong>Campaign labels.</strong> If you arrive through a link with a campaign label (for example, from Facebook), your browser
-      keeps that label for up to 30 days, so we can see which link led to a booking or a demo request.
-    </li>
+    {
+      ga && (
+        <li>
+          <strong>Analytics.</strong> We use Google Analytics to understand how the site is used: pages viewed, buttons clicked,
+          device and browser type, approximate location. Google Analytics uses cookies.
+        </li>
+      )
+    }
     {
       pixel && (
         <li>
           <strong>Advertising.</strong> We advertise on Facebook and Instagram and use the Meta Pixel to measure those ads. It uses
           cookies to record visits to this site and when a form here is sent, so Meta can report which requests came from an ad and
-          show our ads to people likely to find them useful. Meta handles this information under its own privacy policy.
+          show our ads to people likely to find them useful. It does not receive what you type into our forms. Meta handles this
+          information under its own privacy policy.
         </li>
       )
     }
-    {
-      // Book form (task 03) — appears with /book (flag bookPage). [review] — for the lawyer.
-      isOn('bookPage') && (
-        <li>
-          <Pending flag="bookPage" inline>
-            <strong>Book download.</strong> When you download our free book, we collect your email address and phone number. We use
-            them to send you the book and to follow up about the book and our services by email, phone or text. You can opt out of
-            texts by replying STOP, and ask us to delete your data at any time by writing to{' '}
-            {email ? <a href={`mailto:${email}`}>{email}</a> : <Ph value={decisions.email} label="email" />}. We don’t sell your
-            personal information.
-          </Pending>
-        </li>
-      )
-    }
+    <li>
+      <strong>Campaign labels.</strong> If you arrive through a link with a campaign label (for example, from Facebook), your browser
+      keeps that label for up to 30 days, so we can see which link led to a request.
+    </li>
     <li><strong>Email.</strong> If you write to us, we keep the correspondence.</li>
   </ul>
 
   <h2>How we use it</h2>
-  <p>To schedule and prepare for your call, to reply to you, and to understand which pages and links are useful.</p>
+  <p>
+    To reply to your request, send you the book, schedule and prepare for your call, follow up about our programs and services,
+    and understand which pages and ads are useful.
+  </p>
+
+  <h2>Calls and text messages</h2>
+  <p>
+    If you give us your phone number in a form, we may call or text you about your request, the book and our services. Message
+    frequency varies. Message and data rates may apply. Reply STOP to stop texts at any time, or HELP for help. Consent to
+    texts is not a condition of any purchase.
+  </p>
+  <p>
+    We do not share your mobile number or your consent to receive texts with third parties or affiliates for their marketing
+    or promotional purposes.
+  </p>
 
   <h2>Who we share it with</h2>
   <p>
-    Requests from the forms on this website are stored by Netlify, our website host. Analytics data is processed by Google{
-      pixel ? ', and ad measurement data by Meta' : ''
-    }. We do not sell personal information.
+    {processors.join(' ')} We use these providers only to run this website and to contact you. We do not sell or rent your
+    personal information.
+  </p>
+
+  <h2>How long we keep it</h2>
+  <p>
+    We keep requests and contact details while we work with you and follow up, and delete them when you ask us to, unless the
+    law requires us to keep them.
   </p>
 
   <h2>Children</h2>
@@ -81,10 +102,9 @@ const pixel = Boolean(decisions.metaPixelId) || showPending;
 
   <h2>Your choices</h2>
   <p>
-    You can block cookies in your browser or use Google’s opt-out tool for Google Analytics.{
+    You can block cookies in your browser{ga && ' or use Google’s opt-out tool for Google Analytics'}.{
       pixel && ' You can change how Meta uses your activity for ads in your Facebook or Instagram ad settings.'
-    } To ask what we hold about you, or to
-    have it deleted, email {email ? <a href={`mailto:${email}`}>{email}</a> : <Ph value={decisions.email} label="email" />}.
+    } Reply STOP to any text to stop texts. To ask what we hold about you, to correct it or to have it deleted, email {email ? <a href={`mailto:${email}`}>{email}</a> : <Ph value={decisions.email} label="email" />}.
   </p>
 
   <h2>Changes</h2>
