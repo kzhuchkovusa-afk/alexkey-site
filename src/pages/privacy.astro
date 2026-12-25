@@ -3,7 +3,7 @@ import Legal from '../layouts/Legal.astro';
 import Ph from '../components/ui/Ph.astro';
 import Pending from '../components/ui/Pending.astro';
 import { decisions } from '../site.config';
-import { isOn, val } from '../lib/env';
+import { isOn, showPending, val } from '../lib/env';
 
 /**
  * Privacy Policy — DRAFT for the lawyer (TZ: operator ArgoPrep Center LLC (GoCoding) [ждёт: юрист];
@@ -11,6 +11,8 @@ import { isOn, val } from '../lib/env';
  * Whole text — [review].
  */
 const email = val(decisions.email);
+// Ads paragraph (25.12) — with the Meta Pixel ID on the site; locally always, for review. [review] — for the lawyer.
+const pixel = Boolean(decisions.metaPixelId) || showPending;
 ---
 
 <Legal title="Privacy Policy" description="What this website collects, why, and where it goes." page="privacy">
@@ -39,6 +41,15 @@ const email = val(decisions.email);
       keeps that label for up to 30 days, so we can see which link led to a booking or a demo request.
     </li>
     {
+      pixel && (
+        <li>
+          <strong>Advertising.</strong> We advertise on Facebook and Instagram and use the Meta Pixel to measure those ads. It uses
+          cookies to record visits to this site and when a form here is sent, so Meta can report which requests came from an ad and
+          show our ads to people likely to find them useful. Meta handles this information under its own privacy policy.
+        </li>
+      )
+    }
+    {
       // Book form (task 03) — appears with /book (flag bookPage). [review] — for the lawyer.
       isOn('bookPage') && (
         <li>
@@ -60,8 +71,9 @@ const email = val(decisions.email);
 
   <h2>Who we share it with</h2>
   <p>
-    Requests from the forms on this website are stored by Netlify, our website host. Analytics data is processed by Google.
-    We do not sell personal information.
+    Requests from the forms on this website are stored by Netlify, our website host. Analytics data is processed by Google{
+      pixel ? ', and ad measurement data by Meta' : ''
+    }. We do not sell personal information.
   </p>
 
   <h2>Children</h2>
@@ -69,7 +81,9 @@ const email = val(decisions.email);
 
   <h2>Your choices</h2>
   <p>
-    You can block cookies in your browser or use Google’s opt-out tool for Google Analytics. To ask what we hold about you, or to
+    You can block cookies in your browser or use Google’s opt-out tool for Google Analytics.{
+      pixel && ' You can change how Meta uses your activity for ads in your Facebook or Instagram ad settings.'
+    } To ask what we hold about you, or to
     have it deleted, email {email ? <a href={`mailto:${email}`}>{email}</a> : <Ph value={decisions.email} label="email" />}.
   </p>
 

@@ -38,6 +38,15 @@ export const decisions = {
   /** GA4 Measurement ID, вида G-XXXXXXXXXX. */
   ga4Id: TODO('GA4 Measurement ID'),
 
+  /**
+   * Meta Pixel — реклама в Facebook и Instagram (решение 25.12). ID из Meta Events Manager, только цифры.
+   * Необязательный: пусто — пикселя нет. События: PageView на всех страницах, Lead на /book/thanks и /call/booked,
+   * Contact — клик на демо-урок. С ID в Privacy появляется абзац о рекламных cookie (ждёт юриста).
+   */
+  metaPixelId: '',
+  /** Подтверждение домена в Meta Business Manager: значение тега facebook-domain-verification. Пусто — тега нет. */
+  metaDomainVerification: '',
+
   /** Заявка на демо-урок — форма GoCoding for Business [предложение]. */
   demoFormUrl: 'https://profitforafterschool.com/contact/?demo=true',
   companySite: 'https://profitforafterschool.com',

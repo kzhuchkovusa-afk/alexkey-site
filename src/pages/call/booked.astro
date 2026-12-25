@@ -33,7 +33,10 @@ const b = call.booked;
 </Base>
 
 <script>
-  import { incomingUtm, track } from '../../scripts/analytics';
+  import { incomingUtm, track, trackAd } from '../../scripts/analytics';
 
-  track('booking_completed', { source: incomingUtm()?.utm_source ?? 'direct' });
+  const source = incomingUtm()?.utm_source ?? 'direct';
+  track('booking_completed', { source });
+  track('generate_lead', { form: 'call', source });
+  trackAd('Lead', { content_name: 'call-request' });
 </script>

@@ -69,6 +69,16 @@ GA4 грузится после загрузки страницы. Событи�
   (страница и кнопка, с которой пришли).
 - Входящая метка хранится в браузере 30 дней (localStorage).
 
+### Лиды и реклама (25.12)
+
+- `generate_lead` (`form`: `book` | `call`) на /book/thanks и /call/booked — отметить в GA4 как key event
+  (Admin → Events, когда событие появится), вместе с `demo_lesson_click`.
+- Meta Pixel: `decisions.metaPixelId` (ID из Events Manager). Пусто — пикселя нет вовсе. События: `PageView` на всех
+  страницах, `Lead` на /book/thanks (`content_name: free-book`) и /call/booked (`call-request`), `Contact` — клик на
+  демо-урок (форма на сайте компании). Скрипт грузится после страницы, как GA4.
+- `decisions.metaDomainVerification` — значение тега `facebook-domain-verification` из Meta Business (подтверждение домена).
+- С пикселем в Privacy появляется абзац «Advertising» — ждёт юриста.
+
 ## Заявки (Netlify Forms)
 
 Календаря нет (решение 28.10): на /call форма `call` — Alex перезванивает или пишет в течение рабочего дня и назначает время.

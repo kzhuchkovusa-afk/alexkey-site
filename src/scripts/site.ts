@@ -1,4 +1,4 @@
-import { entryLabel, incomingUtm, loadGa, track } from './analytics';
+import { entryLabel, incomingUtm, loadGa, loadPixel, track, trackAd } from './analytics';
 
 /**
  * The only site-wide JavaScript (DESIGN §12): mobile menu, sticky bar, analytics + UTM.
@@ -10,6 +10,7 @@ const utm = incomingUtm();
 const COMPANY_HOST = 'profitforafterschool.com';
 
 loadGa();
+loadPixel();
 
 /* ---------- Analytics: clicks by destination ---------- */
 
@@ -32,7 +33,11 @@ document.addEventListener(
         url.searchParams.set('utm_content', entry);
         a.href = url.toString();
       }
-      if (url.pathname.startsWith('/contact')) track('demo_lesson_click', { cta });
+      if (url.pathname.startsWith('/contact')) {
+        track('demo_lesson_click', { cta });
+        // The demo form is on the company site, so for ads the click is the conversion we can see.
+        trackAd('Contact', { content_name: 'demo-lesson' });
+      }
       else if (url.pathname.startsWith('/programs')) track('outbound_programs', { cta });
       return;
     }

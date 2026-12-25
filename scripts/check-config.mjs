@@ -31,8 +31,9 @@ const todos = [];
   }
 })(decisions, 'decisions');
 
-/* 1b. Optional values (task 08): guarantees and season dates — empty means the block is hidden, not a TODO */
+/* 1b. Optional values: guarantees and season dates (task 08), Meta Pixel — empty means off, not a TODO */
 const unset = [];
+for (const key of ['metaPixelId', 'metaDomainVerification']) if (decisions[key] === '') unset.push(`decisions.${key}`);
 for (const group of ['guarantees', 'urgency']) {
   (function walk(obj, prefix) {
     for (const [k, v] of Object.entries(obj)) {
@@ -100,7 +101,7 @@ lines.push('');
 lines.push(`TODO values [решаешь ты] — ${todos.length}:`);
 for (const [p, note] of todos) lines.push(`  • ${p} — ${note}`);
 lines.push('');
-lines.push(`Optional, not set — block hidden — ${unset.length}: ${unset.join(', ') || '—'}`);
+lines.push(`Optional, not set — hidden / off — ${unset.length}: ${unset.join(', ') || '—'}`);
 lines.push(`[ждёт] items hidden in public builds — ${pending.length}: ${pending.join(', ') || '—'}`);
 lines.push(`Live flags (published) — ${published.length}: ${published.join(', ') || '—'}`);
 lines.push(`Articles: ${articleState.join(' · ')}`);

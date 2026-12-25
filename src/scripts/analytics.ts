@@ -3,6 +3,8 @@
  * demo_lesson_click, book_call_click (service), booking_completed, service_view,
  * article_read_75, outbound_programs.
  * Free book (task 03): free_book_click (links to /book), book_form_submit, book_prompt_copy, book_download.
+ * Leads (25.12): generate_lead { form: 'book' | 'call' } on /book/thanks and /call/booked — the GA4 key event.
+ * Meta Pixel (ads): PageView on every page (Base.astro), Lead on the same two pages, Contact on demo-lesson clicks.
  * Locally events are printed to the console instead of being sent.
  */
 
@@ -10,9 +12,10 @@ type Params = Record<string, string | number | undefined>;
 
 declare global {
   interface Window {
-    __AK?: { ga: string | null; debug: boolean };
+    __AK?: { ga: string | null; pixel: string | null; debug: boolean };
     dataLayer: unknown[];
     gtag: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
   }
 }
 
@@ -22,20 +25,36 @@ export function track(name: string, params: Params = {}): void {
   if (cfg?.ga) window.gtag('event', name, params);
 }
 
-/** Load gtag.js after the page is interactive, so it never competes with LCP. */
-export function loadGa(): void {
-  const id = window.__AK?.ga;
-  if (!id) return;
+/** Meta Pixel standard event (Lead, Contact) — sent only when the pixel is configured. */
+export function trackAd(event: 'Lead' | 'Contact', params: Params = {}): void {
+  const cfg = window.__AK;
+  if (cfg?.debug) console.info('[meta pixel]', event, params);
+  if (cfg?.pixel && window.fbq) window.fbq('track', event, params);
+}
+
+/** Add a third-party script after the page is interactive, so it never competes with LCP. */
+function loadLater(src: string): void {
   const inject = () => {
     const s = document.createElement('script');
     s.async = true;
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    s.src = src;
     document.head.appendChild(s);
   };
   const idle = (cb: () => void) =>
     'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 3000 }) : setTimeout(cb, 1500);
   if (document.readyState === 'complete') idle(inject);
   else window.addEventListener('load', () => idle(inject), { once: true });
+}
+
+/** gtag.js — the gtag() queue is set up in Base.astro. */
+export function loadGa(): void {
+  const id = window.__AK?.ga;
+  if (id) loadLater(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`);
+}
+
+/** fbevents.js — the fbq() queue with init and PageView is set up in Base.astro. */
+export function loadPixel(): void {
+  if (window.__AK?.pixel) loadLater('https://connect.facebook.net/en_US/fbevents.js');
 }
 
 /* ---------- UTM: keep the incoming label so the site's forms and the demo form see the entry ---------- */

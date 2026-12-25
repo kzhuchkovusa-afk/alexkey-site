@@ -42,7 +42,9 @@ const portraitUrl = portrait.src
 const ld = [personLd(site, portraitUrl), ...jsonld];
 
 const ga = val(decisions.ga4Id);
-const analytics = { ga, debug: !isPublicBuild };
+// Meta Pixel (ads in Facebook and Instagram): optional — empty means no pixel at all.
+const pixel = decisions.metaPixelId || null;
+const analytics = { ga, pixel, debug: !isPublicBuild };
 ---
 
 <!doctype html>
@@ -56,6 +58,7 @@ const analytics = { ga, debug: !isPublicBuild };
     <meta name="robots" content={robots} />
     <meta name="theme-color" content="#FFFFFF" />
     <meta name="format-detection" content="telephone=no" />
+    {decisions.metaDomainVerification && <meta name="facebook-domain-verification" content={decisions.metaDomainVerification} />}
 
     <Font cssVariable="--font-brand" preload={[{ style: 'normal' }]} />
 
@@ -88,6 +91,19 @@ const analytics = { ga, debug: !isPublicBuild };
       if (analytics.ga) {
         window.gtag('js', new Date());
         window.gtag('config', analytics.ga);
+      }
+      // Meta Pixel queue (the standard stub); fbevents.js itself loads after the page, see scripts/analytics.ts.
+      if (analytics.pixel && !window.fbq) {
+        var fbq = (window.fbq = function () {
+          fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments);
+        });
+        window._fbq = window._fbq || fbq;
+        fbq.push = fbq;
+        fbq.loaded = true;
+        fbq.version = '2.0';
+        fbq.queue = [];
+        fbq('init', analytics.pixel);
+        fbq('track', 'PageView');
       }
     </script>
     <slot name="head" />

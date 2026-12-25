@@ -45,3 +45,10 @@ const t = book.thanks;
     </section>
   </Pending>
 </Base>
+
+<script>
+  import { incomingUtm, track, trackAd } from '../../scripts/analytics';
+
+  track('generate_lead', { form: 'book', source: incomingUtm()?.utm_source ?? 'direct' });
+  trackAd('Lead', { content_name: 'free-book' });
+</script>
