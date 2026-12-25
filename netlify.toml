@@ -10,6 +10,11 @@
   command = "npm run build"
   publish = "dist"
 
+# Event-triggered function: submission-created — Sub Kit leads to the lead base and Meta Conversions API.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 [build.environment]
   NODE_VERSION = "22"
   ASTRO_TELEMETRY_DISABLED = "1"
@@ -45,6 +50,17 @@
 
 [[headers]]
   for = "/book/thanks.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+# Sub Kit landing (ads): the pages after the form and after booking stay out of search.
+[[headers]]
+  for = "/sub-kit/thanks"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/sub-kit/booked"
   [headers.values]
     X-Robots-Tag = "noindex"
 

@@ -44,8 +44,17 @@ for (const group of ['guarantees', 'urgency']) {
   })(decisions[group], `decisions.${group}`);
 }
 
-/* 2. Articles: live needs pubDate; placeholders can never be live */
 const errors = [];
+
+/* 1c. Sub Kit landing: the flag needs the kit files, the lesson photo and the postal address */
+if (live.subKit === true) {
+  const k = decisions.subKit;
+  for (const [age, file] of Object.entries(k.files)) if (!file) errors.push(`live.subKit = true, but decisions.subKit.files['${age}'] is empty`);
+  if (!k.lessonImage) errors.push('live.subKit = true, but decisions.subKit.lessonImage is empty');
+  if (!k.address) errors.push('live.subKit = true, but decisions.subKit.address is empty (CAN-SPAM)');
+}
+
+/* 2. Articles: live needs pubDate; placeholders can never be live */
 const articlesDir = path.join(root, 'src/articles');
 const articleState = [];
 for (const f of (await readdir(articlesDir)).filter((n) => n.endsWith('.md'))) {

@@ -164,6 +164,26 @@ export const decisions = {
     ],
   },
 
+  /**
+   * Emergency Sub Kit — посадочная для рекламы Meta (ТЗ 25.12): /sub-kit, /sub-kit/thanks, /sub-kit/booked.
+   * Страница от GoCoding, лицо — Konstantin Zhuchkov. За флагом live.subKit; включить можно, только когда здесь
+   * заполнены files, lessonImage и address (check:config не пропустит).
+   */
+  subKit: {
+    /** PDF набора по возрасту — public/downloads/sub-kit/…; пусто — файла ещё нет. */
+    files: { '7-8': '', '9-10': '', '11+': '' } as Record<'7-8' | '9-10' | '11+', string>,
+    /** Фото настоящей страницы урока для первого экрана — файл в src/assets/sub-kit/. */
+    lessonImage: '',
+    lessonImageAlt: 'A page from the Emergency Sub Kit lesson plan',
+    /** Почтовый адрес компании — подвал посадочной и письма (закон CAN-SPAM). */
+    address: '',
+    /**
+     * Запись на 15-минутный звонок: ссылка на календарь. В календаре — редирект после записи на
+     * https://alexkey.tech/sub-kit/booked (событие Schedule). Пусто — кнопка ведёт на форму /call.
+     */
+    calendarUrl: '',
+  },
+
   /** Книга No-Marketer Marketing: страница /book и /book/thanks (за флагом live.bookPage). PDF — в public/downloads/. */
   book: {
     /** Путь к PDF американской редакции, напр. '/downloads/….pdf'. */
@@ -223,6 +243,8 @@ export const live = {
    * полоса доказательств на главной, About → Research & writing, Marketing → карточка книги; абзац в Privacy.
    */
   bookPage: true,
+  /** Посадочная Emergency Sub Kit (/sub-kit) — ждёт файлы набора, фото урока, адрес и ок Константина. */
+  subKit: false,
   /** Главная: блок бонусов — PDF и таблиц пока нет */
   bonuses: false,
   /** Judge, AMA South Florida Marketing Awards — судейство подтверждено 24.10 */

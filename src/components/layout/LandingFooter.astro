@@ -1,0 +1,25 @@
+---
+import { decisions } from '../../site.config';
+import { showPending, val } from '../../lib/env';
+
+/**
+ * Ad landing footer (Sub Kit TZ): only the company, its postal address, a contact and the Privacy Policy.
+ * The address is required before live.subKit (check:config).
+ */
+const email = val(decisions.email);
+const address = decisions.subKit.address;
+const year = new Date().getFullYear();
+---
+
+<footer class="on-ink mt-auto bg-ink text-paper">
+  <div class="mx-auto flex max-w-[calc(var(--container-site)+2*var(--page-pad))] flex-col gap-2 px-(--page-pad) py-8 text-small text-on-ink-muted lg:flex-row lg:items-center lg:justify-between lg:py-10">
+    <p>
+      © {year} {decisions.operator.legalName}
+      {address ? <> · {address}</> : showPending && <> · <mark class="ph">[postal address]</mark></>}
+    </p>
+    <p class="flex flex-wrap gap-x-5">
+      {email && <a href={`mailto:${email}`} class="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:text-paper">{email}</a>}
+      <a href="/privacy" class="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:text-paper">Privacy Policy</a>
+    </p>
+  </div>
+</footer>

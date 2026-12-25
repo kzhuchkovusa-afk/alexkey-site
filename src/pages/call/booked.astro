@@ -39,4 +39,17 @@ const b = call.booked;
   track('booking_completed', { source });
   track('generate_lead', { form: 'call', source });
   trackAd('Lead', { content_name: 'call-request' });
+
+  // A setup call booked from the Sub Kit landing (no calendar yet) — Schedule for that campaign.
+  let from = '';
+  try {
+    from = sessionStorage.getItem('ak_call_from') ?? '';
+    sessionStorage.removeItem('ak_call_from');
+  } catch {
+    /* private mode */
+  }
+  if (from.startsWith('sub-kit')) {
+    track('schedule_call', { from: 'sub-kit' });
+    trackAd('Schedule', { content_name: 'sub-kit-setup-call' });
+  }
 </script>

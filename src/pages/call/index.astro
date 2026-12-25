@@ -104,6 +104,13 @@ const f = call.form;
     // from: the page and the button the visitor came from (callUrl sets it, e.g. "home-hero").
     const from = form.querySelector<HTMLInputElement>('input[name="from"]');
     if (from) from.value = (params.get('from') ?? '').slice(0, 100);
-    enhanceForm(form);
+    enhanceForm(form, () => {
+      // /call/booked sends Schedule for calls booked from the Sub Kit landing.
+      try {
+        sessionStorage.setItem('ak_call_from', from?.value ?? '');
+      } catch {
+        /* private mode */
+      }
+    });
   }
 </script>

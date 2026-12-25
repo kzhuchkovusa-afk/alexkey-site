@@ -13,8 +13,11 @@ import { isOn, showPending, val } from '../lib/env';
 const email = val(decisions.email);
 const ga = Boolean(decisions.ga4Id) || showPending;
 const pixel = Boolean(decisions.metaPixelId) || showPending;
+// Emergency Sub Kit (TZ 25.12): the landing form and the Facebook/Instagram lead form, emails from GoCoding.
+const subKit = isOn('subKit');
 const processors = [
   'Requests from the forms on this website are stored by Netlify, our website host.',
+  subKit && 'Emails are sent through our email service provider.',
   ga && 'Analytics data is processed by Google.',
   pixel && 'Ad measurement data is processed by Meta.',
 ].filter(Boolean);
@@ -39,6 +42,16 @@ const processors = [
         </li>
       )
     }
+    {
+      subKit && (
+        <li>
+          <strong>Emergency Sub Kit requests.</strong> When you request the kit, on this site or in a form on Facebook or
+          Instagram, we collect your first name, your email address, your role, who teaches coding at your center and the age
+          group you need. We use them to send you the kit and a few follow-up emails from GoCoding. Every email has a link to
+          unsubscribe. If you use the form on Facebook or Instagram, Meta passes us the answers you give there.
+        </li>
+      )
+    }
     <li>
       <strong>Demo lesson requests.</strong> The “Get a free demo lesson” buttons take you to the GoCoding for Business form on
       profitforafterschool.com. Information you enter there is handled under that site’s privacy policy.
@@ -56,8 +69,9 @@ const processors = [
         <li>
           <strong>Advertising.</strong> We advertise on Facebook and Instagram and use the Meta Pixel to measure those ads. It uses
           cookies to record visits to this site and when a form here is sent, so Meta can report which requests came from an ad and
-          show our ads to people likely to find them useful. It does not receive what you type into our forms. Meta handles this
-          information under its own privacy policy.
+          show our ads to people likely to find them useful. It does not receive what you type into our forms. When you send a
+          form, we may also send Meta an encoded (hashed) copy of your email address and the time of the request, so Meta can
+          match it to an ad; the address cannot be read from it. Meta handles this information under its own privacy policy.
         </li>
       )
     }
@@ -70,7 +84,7 @@ const processors = [
 
   <h2>How we use it</h2>
   <p>
-    To reply to your request, send you the book, schedule and prepare for your call, follow up about our programs and services,
+    To reply to your request, send you the book or the kit, schedule and prepare for your call, follow up about our programs and services,
     and understand which pages and ads are useful.
   </p>
 
@@ -104,7 +118,7 @@ const processors = [
   <p>
     You can block cookies in your browser{ga && ' or use Google’s opt-out tool for Google Analytics'}.{
       pixel && ' You can change how Meta uses your activity for ads in your Facebook or Instagram ad settings.'
-    } Reply STOP to any text to stop texts. To ask what we hold about you, to correct it or to have it deleted, email {email ? <a href={`mailto:${email}`}>{email}</a> : <Ph value={decisions.email} label="email" />}.
+    } Reply STOP to any text to stop texts{subKit && ', and use the unsubscribe link in any email to stop emails'}. To ask what we hold about you, to correct it or to have it deleted, email {email ? <a href={`mailto:${email}`}>{email}</a> : <Ph value={decisions.email} label="email" />}.
   </p>
 
   <h2>Changes</h2>

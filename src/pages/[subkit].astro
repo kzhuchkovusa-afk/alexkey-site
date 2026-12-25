@@ -1,0 +1,288 @@
+---
+/**
+ * /sub-kit — the Emergency Sub Kit landing for Meta ads (TZ 25.12). One page, one action: get the kit.
+ * No menu, no links to other sections; the footer has only the company, address, contact and Privacy Policy.
+ * Behind live.subKit: built in public deploys only when the kit files, the lesson photo and the address are set.
+ * The form is a plain Netlify Forms POST (works without JS); the script blocks "Parent", fills the hidden fields
+ * and keeps the age and event_id for the thank-you page. Netlify then runs netlify/functions/submission-created
+ * (Conversions API Lead with the same event_id, the lead to the lead base).
+ */
+import type { ImageMetadata } from 'astro';
+import { Image, Picture, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Section from '../components/layout/Section.astro';
+import Button from '../components/ui/Button.astro';
+import Eyebrow from '../components/ui/Eyebrow.astro';
+import FormField from '../components/ui/FormField.astro';
+import Icon from '../components/ui/Icon.astro';
+import Pending from '../components/ui/Pending.astro';
+import Faq from '../components/content/Faq.astro';
+import { subKit as k } from '../copy/subkit';
+import { formErrors } from '../copy/shared';
+import { decisions } from '../site.config';
+import { portrait } from '../lib/photos';
+import { isOn, showPending } from '../lib/env';
+import { subKitCallUrl } from '../lib/subkit';
+
+export function getStaticPaths() {
+  return isOn('subKit') ? [{ params: { subkit: 'sub-kit' } }] : [];
+}
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/sub-kit/*.{jpg,jpeg,png,webp}', { eager: true });
+const lesson = decisions.subKit.lessonImage
+  ? (Object.entries(files).find(([p]) => p.endsWith(`/${decisions.subKit.lessonImage}`))?.[1].default ?? null)
+  : null;
+const lessonFull = lesson ? await getImage({ src: lesson, width: Math.min(lesson.width, 1600), format: 'webp' }) : null;
+const f = k.form;
+const choice =
+  'relative inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control bg-paper px-3.5 text-[16px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-field-line)] transition-colors duration-(--dur-fast) has-checked:bg-ink has-checked:text-paper has-checked:shadow-none has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink hover:bg-mist has-checked:hover:bg-ink';
+const groups = [
+  { id: 'sk-role', name: 'role', ...f.role },
+  { id: 'sk-teacher', name: 'teacher', ...f.teacher },
+  { id: 'sk-age', name: 'age', ...f.age },
+];
+---
+
+<Base title={k.seo.title} description={k.seo.description} page="sub-kit" og="sub-kit" chrome="landing" noindex>
+  <Pending flag="subKit">
+    <!-- 1 · First screen -->
+    <section data-hero aria-labelledby="hero-title" class="bg-paper">
+      <div class="mx-auto grid max-w-[calc(var(--container-site)+2*var(--page-pad))] gap-8 px-(--page-pad) pt-6 pb-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-16 lg:pt-16 lg:pb-20">
+        <div class="flex flex-col gap-4 lg:gap-6">
+          <Eyebrow>{k.hero.eyebrow}</Eyebrow>
+          <h1 id="hero-title" class="text-h1">{k.hero.h1}</h1>
+          <p class="max-w-[38rem] text-[18px] leading-[1.55] text-body lg:text-lead">{k.hero.lead}</p>
+          <div class="flex flex-col gap-2 pt-1">
+            <Button href="#kit-form" size="lg" icon="arrow" cta="sub-kit-hero" class="w-full lg:w-auto lg:self-start">{k.hero.button}</Button>
+            <p class="text-small text-slate">{k.hero.note}</p>
+          </div>
+        </div>
+
+        <figure class="flex flex-col gap-2.5">
+          {
+            lesson && lessonFull ? (
+              <a href={lessonFull.src} data-zoom class="block overflow-hidden rounded-card shadow-float" aria-label={`${decisions.subKit.lessonImageAlt} — open full size`}>
+                <Picture
+                  src={lesson}
+                  alt={decisions.subKit.lessonImageAlt}
+                  formats={['avif', 'webp']}
+                  widths={[360, 480, 720, 840]}
+                  sizes="(min-width: 1024px) 420px, calc(100vw - 40px)"
+                  loading="eager"
+                  fetchpriority="high"
+                  class="block w-full"
+                />
+              </a>
+            ) : (
+              showPending && (
+                <div class="flex aspect-[4/5] items-center justify-center rounded-card bg-placeholder p-6 text-center">
+                  <mark class="ph">[фото настоящей страницы урока — decisions.subKit.lessonImage]</mark>
+                </div>
+              )
+            )
+          }
+          <figcaption class="text-[14px] text-slate">{k.hero.imageCaption}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2 · What's in the kit -->
+    <Section tone="mist" labelledby="inside-title">
+      <h2 id="inside-title" class="mb-6 text-h2 lg:mb-8">{k.inside.title}</h2>
+      <ul class="grid gap-3 md:grid-cols-2 lg:gap-4">
+        {
+          k.inside.items.map((item) => (
+            <li class="flex gap-3 rounded-card bg-paper p-5 text-[17px] leading-snug text-ink lg:p-6">
+              <Icon name="check" size={22} class="mt-0.5" />
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-6 text-body">{k.inside.note}</p>
+    </Section>
+
+    <!-- 3 · How it works -->
+    <Section labelledby="how-title">
+      <h2 id="how-title" class="mb-6 text-h2 lg:mb-8">{k.how.title}</h2>
+      <ol class="grid gap-4 md:grid-cols-3">
+        {
+          k.how.steps.map((step, i) => (
+            <li class="flex gap-4 border-t-2 border-ink pt-4">
+              <span aria-hidden="true" class:list={['tabular flex size-9 shrink-0 items-center justify-center text-[17px] font-extrabold', i === 0 ? 'bg-key text-ink' : 'bg-ink text-paper']}>
+                {i + 1}
+              </span>
+              <span class="pt-1 text-[18px] leading-snug font-semibold text-ink">{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </Section>
+
+    <!-- 4 · The form -->
+    <Section tone="mist" labelledby="form-title" width="measure" id="kit-form" class="scroll-mt-4 lg:scroll-mt-6">
+      <h2 id="form-title" class="mb-6 text-h2 lg:mb-8">{f.title}</h2>
+      <form
+        name="sub-kit"
+        method="POST"
+        action="/sub-kit/thanks"
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+        data-subkit-form
+        class="flex flex-col gap-6 rounded-card bg-paper p-5 shadow-[inset_0_0_0_1px_var(--color-line)] lg:p-8"
+      >
+        <input type="hidden" name="form-name" value="sub-kit" />
+        <input type="hidden" name="lead_source" value="landing" />
+        {['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid', 'fbc', 'fbp', 'event_id'].map((n) => <input type="hidden" name={n} value="" />)}
+        <p class="hidden">
+          <label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+        </p>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <FormField id="sk-first-name" name="first_name" label={f.firstName} autocomplete="given-name" missing={f.errors.firstName} />
+          <FormField id="sk-email" name="email" type="email" label={f.email} autocomplete="email" missing={formErrors.emailMissing} invalid={formErrors.emailInvalid} />
+        </div>
+
+        {
+          groups.map((g, gi) => (
+            <fieldset id={g.id} data-missing={f.errors.choose} data-group={g.name} data-requires-center={gi > 0 ? '' : undefined} class="flex flex-col gap-3">
+              <legend class="mb-3 text-[17px] font-bold text-ink">{g.legend}</legend>
+              <div class="flex flex-wrap gap-2">
+                {g.options.map((opt, i) => (
+                  <label class={choice}>
+                    <input type="radio" name={g.name} value={opt} required={i === 0} class="peer size-4 accent-key" />
+                    {opt}
+                  </label>
+                ))}
+              </div>
+              <p id={`${g.id}-error`} class="text-small text-error" hidden />
+              {g.name === 'role' && (
+                <p data-parent-note role="status" hidden class="rounded-card bg-key-tint p-4 text-[17px] text-ink">
+                  {f.parent.text}{' '}
+                  <a href={f.parent.href} class="font-bold underline underline-offset-4">{f.parent.link}</a>.
+                </p>
+              )}
+            </fieldset>
+          ))
+        }
+
+        <div data-submit-area class="flex flex-col gap-3">
+          <button
+            type="submit"
+            data-cta="sub-kit-form"
+            class="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-control bg-key px-6 text-ui font-bold text-ink transition-[background-color] duration-(--dur-fast) ease-out hover:bg-key-press active:bg-key-press disabled:cursor-not-allowed disabled:opacity-50 lg:w-auto lg:self-start"
+          >
+            {f.submit}
+            <Icon name="arrow" size={18} />
+          </button>
+          <p class="text-caption text-slate">
+            {f.consent}{' '}
+            <a href="/privacy" class="underline underline-offset-2 hover:text-ink">{f.privacy}</a>.
+          </p>
+        </div>
+      </form>
+    </Section>
+
+    <!-- 5 · Who made this -->
+    <Section labelledby="about-title" width="measure">
+      <h2 id="about-title" class="mb-5 text-h2">{k.about.title}</h2>
+      <p class="mb-6 text-lead text-body">{k.about.text}</p>
+      <div class="flex items-center gap-4">
+        {portrait.src && <Image src={portrait.src} alt="" width={128} height={128} class="size-16 shrink-0 rounded-full object-cover object-top" />}
+        <p class="text-[16px] leading-snug font-bold text-ink">{k.about.signature}</p>
+      </div>
+    </Section>
+
+    <!-- 6 · Optional call -->
+    <Section tone="mist" labelledby="call-title" width="measure">
+      <h2 id="call-title" class="mb-5 text-h2">{k.call.title}</h2>
+      <p class="mb-6 text-lead text-body">{k.call.text}</p>
+      <Button href={subKitCallUrl('call-block')} variant="secondary" size="lg" icon="arrow" cta="sub-kit-call" class="w-full lg:w-auto">{k.call.button}</Button>
+    </Section>
+
+    <!-- 7 · Questions, then the button again -->
+    <Section labelledby="faq-title" width="measure">
+      <h2 id="faq-title" class="mb-8 text-h2">{k.faqTitle}</h2>
+      <Faq items={k.faq} />
+      <div class="mt-10">
+        <Button href="#kit-form" size="lg" icon="arrow" cta="sub-kit-bottom" class="w-full lg:w-auto">{k.repeat}</Button>
+      </div>
+    </Section>
+  </Pending>
+
+  <dialog data-zoom-dialog aria-label={decisions.subKit.lessonImageAlt} class="m-auto max-h-[92vh] max-w-[min(92vw,900px)] rounded-card bg-paper p-0 backdrop:bg-ink/80">
+    <form method="dialog" class="flex justify-end p-2">
+      <button class="inline-flex size-11 items-center justify-center rounded-control text-ink hover:bg-mist" aria-label="Close">
+        <Icon name="close" size={24} />
+      </button>
+    </form>
+    <img data-zoom-img alt={decisions.subKit.lessonImageAlt} class="block h-auto w-full" />
+  </dialog>
+</Base>
+
+<script>
+  import { incomingUtm, track, trackAd } from '../scripts/analytics';
+  import { enhanceForm } from '../scripts/forms';
+
+  trackAd('ViewContent', { content_name: 'emergency-sub-kit' });
+
+  /* ---------- Lesson page: open full size in a dialog (a plain link without JS) ---------- */
+  const zoom = document.querySelector<HTMLAnchorElement>('[data-zoom]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-zoom-dialog]');
+  if (zoom && dialog && typeof dialog.showModal === 'function') {
+    zoom.addEventListener('click', (e) => {
+      e.preventDefault();
+      const img = dialog.querySelector<HTMLImageElement>('[data-zoom-img]');
+      if (img && !img.src) img.src = zoom.href;
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+  }
+
+  /* ---------- Form ---------- */
+  const form = document.querySelector<HTMLFormElement>('[data-subkit-form]');
+  if (form) {
+    const set = (name: string, value: string | null | undefined) => {
+      const el = form.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+      if (el && value) el.value = value.slice(0, 200);
+    };
+    const params = new URLSearchParams(location.search);
+    const utm = incomingUtm();
+    set('utm_source', utm?.utm_source);
+    set('utm_medium', utm?.utm_medium);
+    set('utm_campaign', utm?.utm_campaign);
+    set('utm_content', utm?.utm_content);
+    const fbclid = params.get('fbclid');
+    set('fbclid', fbclid);
+    const cookie = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`))?.[1];
+    // fbc / fbp help Meta match the server-side Lead to the click (Conversions API).
+    set('fbc', cookie('_fbc') ?? (fbclid ? `fb.1.${Date.now()}.${fbclid}` : null));
+    set('fbp', cookie('_fbp'));
+
+    // "Parent": the kit is for centers — show the note and don't send the form.
+    const note = form.querySelector<HTMLElement>('[data-parent-note]');
+    const rest = form.querySelectorAll<HTMLElement>('[data-requires-center], [data-submit-area]');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const isParent = () => form.querySelector<HTMLInputElement>('input[name="role"]:checked')?.value === 'Parent';
+    const sync = () => {
+      const parent = isParent();
+      if (note) note.hidden = !parent;
+      rest.forEach((el) => (el.hidden = parent));
+      if (submit) submit.disabled = parent;
+    };
+    form.querySelectorAll('input[name="role"]').forEach((r) => r.addEventListener('change', sync));
+
+    enhanceForm(form, () => {
+      if (isParent()) return false;
+      const eventId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      set('event_id', eventId);
+      const age = form.querySelector<HTMLInputElement>('input[name="age"]:checked')?.value ?? '';
+      try {
+        sessionStorage.setItem('ak_subkit', JSON.stringify({ age, eventId }));
+      } catch {
+        /* private mode: the thank-you page then shows all three files */
+      }
+      track('sub_kit_submit', { age });
+    });
+  }
+</script>

@@ -1,0 +1,88 @@
+---
+/**
+ * /sub-kit/thanks — after the Sub Kit form (Netlify Forms action) and the end screen of the Meta Instant Form
+ * (?src=form). The file opens right away; the email repeats the link. From the landing — only the file for the
+ * chosen age (kept in sessionStorage by the form) and the Lead event with the form's event_id; from the Instant Form
+ * the age is unknown — all three files, and the page is not counted as a second lead. Not indexed.
+ */
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/ui/Button.astro';
+import Pending from '../../components/ui/Pending.astro';
+import { subKit as k, type SubKitAge } from '../../copy/subkit';
+import { decisions } from '../../site.config';
+import { isOn } from '../../lib/env';
+import { subKitCallUrl } from '../../lib/subkit';
+
+export function getStaticPaths() {
+  return isOn('subKit') ? [{ params: { thanks: 'thanks' } }] : [];
+}
+
+const ages = Object.entries(decisions.subKit.files) as [SubKitAge, string][];
+const t = k.thanks;
+---
+
+<Base title="Your kit is on its way — GoCoding" description={k.seo.description} page="sub-kit-thanks" og="sub-kit" chrome="landing" noindex>
+  <Pending flag="subKit">
+    <section class="mx-auto max-w-[calc(var(--container-measure)+2*var(--page-pad))] px-(--page-pad) py-14 lg:py-24">
+      <h1 class="mb-8 text-h1">{t.title}</h1>
+      <p data-choose class="mb-4 text-lead text-body">{t.chooseAge}</p>
+      <ul class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {
+          ages.map(([age, file]) => (
+            <li data-age={age}>
+              {file ? (
+                <Button href={file} size="lg" icon="arrow" newTab cta={`sub-kit-download-${age}`} class="w-full sm:w-auto">
+                  <span data-label-all>{t.ageLabel(age.replace('-', '–'))}</span>
+                  <span data-label-one hidden>{t.download}</span>
+                </Button>
+              ) : (
+                <span class="inline-flex h-14 items-center rounded-control bg-placeholder px-6 text-ui font-bold text-slate">
+                  <mark class="ph">[PDF {age} — decisions.subKit.files]</mark>
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-12 flex flex-wrap items-center gap-x-2 border-t border-line pt-6 text-[18px] text-body">
+        {t.callLead}
+        <Button href={subKitCallUrl('thanks')} variant="text" icon="arrow" cta="sub-kit-thanks-call" class="text-[18px]">{t.callButton}</Button>
+      </p>
+    </section>
+  </Pending>
+</Base>
+
+<script>
+  import { track, trackAd } from '../../scripts/analytics';
+
+  const params = new URLSearchParams(location.search);
+  let saved: { age?: string; eventId?: string } | null = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem('ak_subkit') ?? 'null');
+    sessionStorage.removeItem('ak_subkit'); // a reload is not a second lead
+  } catch {
+    saved = null;
+  }
+
+  // From the landing form: only the chosen age, and the Lead (same event_id as the server-side one).
+  const age = saved?.age?.replace('–', '-');
+  const items = document.querySelectorAll<HTMLElement>('[data-age]');
+  if (params.get('src') !== 'form' && age && document.querySelector(`[data-age="${age}"]`)) {
+    items.forEach((li) => (li.hidden = li.dataset.age !== age));
+    document.querySelector<HTMLElement>('[data-choose]')?.setAttribute('hidden', '');
+    document.querySelectorAll<HTMLElement>('[data-label-all]').forEach((el) => (el.hidden = true));
+    document.querySelectorAll<HTMLElement>('[data-label-one]').forEach((el) => (el.hidden = false));
+  }
+  if (params.get('src') !== 'form' && saved?.eventId) {
+    track('generate_lead', { form: 'sub-kit', age: age ?? '' });
+    trackAd('Lead', { content_name: 'emergency-sub-kit' }, { eventID: saved.eventId });
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-age] a').forEach((a) =>
+    a.addEventListener('click', () => {
+      const fileAge = a.closest<HTMLElement>('[data-age]')?.dataset.age ?? '';
+      track('kit_download', { age: fileAge });
+      trackAd('KitDownload', { age: fileAge }, { custom: true });
+    }),
+  );
+</script>

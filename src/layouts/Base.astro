@@ -4,6 +4,8 @@ import { Font } from 'astro:assets';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import StickyCta from '../components/layout/StickyCta.astro';
+import LandingHeader from '../components/layout/LandingHeader.astro';
+import LandingFooter from '../components/layout/LandingFooter.astro';
 import { decisions } from '../site.config';
 import { isProduction, isPublicBuild, val } from '../lib/env';
 import { personLd } from '../lib/schema';
@@ -25,10 +27,23 @@ interface Props {
   /** Service page id → service_view event. */
   service?: string;
   sticky?: boolean;
+  /** "landing" — an ad landing page (Sub Kit): own header without links and footer, no sticky bar, no Person markup. */
+  chrome?: 'site' | 'landing';
 }
 
-const { title, description, page, og = 'default', ogType = 'website', noindex = false, jsonld = [], service, sticky = true } =
-  Astro.props;
+const {
+  title,
+  description,
+  page,
+  og = 'default',
+  ogType = 'website',
+  noindex = false,
+  jsonld = [],
+  service,
+  sticky = true,
+  chrome = 'site',
+} = Astro.props;
+const landing = chrome === 'landing';
 
 const site = Astro.site ?? new URL('http://localhost:4321');
 const cleanPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
@@ -39,7 +54,7 @@ const robots = noindex || !isProduction ? 'noindex, nofollow' : 'index, follow';
 const portraitUrl = portrait.src
   ? new URL((await getImage({ src: portrait.src, width: 800, format: 'jpg' })).src, site).toString()
   : null;
-const ld = [personLd(site, portraitUrl), ...jsonld];
+const ld = landing ? jsonld : [personLd(site, portraitUrl), ...jsonld];
 
 const ga = val(decisions.ga4Id);
 // Meta Pixel (ads in Facebook and Instagram): optional — empty means no pixel at all.
@@ -115,12 +130,12 @@ const analytics = { ga, pixel, debug: !isPublicBuild };
     >
       Skip to content
     </a>
-    <SiteHeader />
+    {landing ? <LandingHeader /> : <SiteHeader />}
     <main id="main" tabindex="-1" class="outline-none">
       <slot />
     </main>
-    <SiteFooter />
-    {sticky && <StickyCta page={page} />}
+    {landing ? <LandingFooter /> : <SiteFooter />}
+    {sticky && !landing && <StickyCta page={page} />}
     <script>
       import '../scripts/site';
     </script>

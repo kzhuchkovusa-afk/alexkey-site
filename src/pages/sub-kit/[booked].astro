@@ -1,0 +1,30 @@
+---
+/**
+ * /sub-kit/booked — the calendar's redirect after a Sub Kit setup call is booked (decisions.subKit.calendarUrl):
+ * fires Schedule. Not indexed.
+ */
+import Base from '../../layouts/Base.astro';
+import Pending from '../../components/ui/Pending.astro';
+import { subKit as k } from '../../copy/subkit';
+import { isOn } from '../../lib/env';
+
+export function getStaticPaths() {
+  return isOn('subKit') ? [{ params: { booked: 'booked' } }] : [];
+}
+---
+
+<Base title="You’re booked — GoCoding" description={k.seo.description} page="sub-kit-booked" og="sub-kit" chrome="landing" noindex>
+  <Pending flag="subKit">
+    <section class="mx-auto max-w-[calc(var(--container-measure)+2*var(--page-pad))] px-(--page-pad) py-14 lg:py-24">
+      <h1 class="mb-5 text-h1">{k.booked.title}</h1>
+      <p class="text-lead text-body">{k.booked.text}</p>
+    </section>
+  </Pending>
+</Base>
+
+<script>
+  import { track, trackAd } from '../../scripts/analytics';
+
+  track('schedule_call', { from: 'sub-kit' });
+  trackAd('Schedule', { content_name: 'sub-kit-setup-call' });
+</script>

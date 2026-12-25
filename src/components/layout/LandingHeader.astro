@@ -1,0 +1,14 @@
+---
+import { subKit } from '../../copy/subkit';
+
+/** Ad landing header (Sub Kit TZ): the company name only — no menu, no links away from the page. */
+---
+
+<header class="border-b border-line bg-paper">
+  <div class="mx-auto flex h-16 max-w-[calc(var(--container-site)+2*var(--page-pad))] items-center px-(--page-pad) lg:h-18">
+    <p class="flex items-center gap-2.5 text-[19px] font-extrabold tracking-[-0.01em] text-ink">
+      <span aria-hidden="true" class="key-square size-3.5"></span>
+      {subKit.company}
+    </p>
+  </div>
+</header>

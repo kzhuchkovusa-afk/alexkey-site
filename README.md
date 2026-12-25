@@ -79,6 +79,14 @@ GA4 грузится после загрузки страницы. Событи�
 - `decisions.metaDomainVerification` — значение тега `facebook-domain-verification` из Meta Business (подтверждение домена).
 - С пикселем в Privacy появляется абзац «Advertising» — ждёт юриста.
 
+## Emergency Sub Kit — посадочная для рекламы Meta
+
+/sub-kit, /sub-kit/thanks, /sub-kit/booked — за флагом `live.subKit`; данные — `decisions.subKit` (файлы набора, фото
+урока, адрес, календарь). Форма Netlify `sub-kit`; после каждой заявки функция `netlify/functions/submission-created`
+отправляет лид на `LEADS_WEBHOOK_URL` и Lead в Meta Conversions API (`META_PIXEL_ID`, `META_CAPI_TOKEN`, при проверке
+`META_TEST_EVENT_CODE`; переменные — в Netlify). Тест логики: `node --test netlify/lib/subkit.test.mjs`.
+Запуск рекламы и чек-лист — [docs/sub-kit-ads.md](docs/sub-kit-ads.md).
+
 ## Заявки (Netlify Forms)
 
 Календаря нет (решение 28.10): на /call форма `call` — Alex перезванивает или пишет в течение рабочего дня и назначает время.

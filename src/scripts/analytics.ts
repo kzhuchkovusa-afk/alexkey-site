@@ -5,6 +5,9 @@
  * Free book (task 03): free_book_click (links to /book), book_form_submit, book_prompt_copy, book_download.
  * Leads (25.12): generate_lead { form: 'book' | 'call' } on /book/thanks and /call/booked — the GA4 key event.
  * Meta Pixel (ads): PageView on every page (Base.astro), Lead on the same two pages, Contact on demo-lesson clicks.
+ * Sub Kit landing (25.12): ViewContent on /sub-kit, Lead on /sub-kit/thanks with the form's event_id (the server sends
+ * the same Lead through the Conversions API), KitDownload (custom) on a file click, Schedule when a call is booked.
+ * GA4: generate_lead { form: 'sub-kit' }, kit_download, schedule_call.
  * Locally events are printed to the console instead of being sent.
  */
 
@@ -25,11 +28,20 @@ export function track(name: string, params: Params = {}): void {
   if (cfg?.ga) window.gtag('event', name, params);
 }
 
-/** Meta Pixel standard event (Lead, Contact) — sent only when the pixel is configured. */
-export function trackAd(event: 'Lead' | 'Contact', params: Params = {}): void {
+/**
+ * Meta Pixel event — sent only when the pixel is configured. Standard events by name; `custom` for our own
+ * (KitDownload). `eventID` pairs the browser event with the server one (Conversions API) so Meta counts it once.
+ */
+export function trackAd(
+  event: 'Lead' | 'Contact' | 'ViewContent' | 'Schedule' | 'KitDownload',
+  params: Params = {},
+  opts: { eventID?: string; custom?: boolean } = {},
+): void {
   const cfg = window.__AK;
-  if (cfg?.debug) console.info('[meta pixel]', event, params);
-  if (cfg?.pixel && window.fbq) window.fbq('track', event, params);
+  if (cfg?.debug) console.info('[meta pixel]', event, params, opts.eventID ?? '');
+  if (!cfg?.pixel || !window.fbq) return;
+  const extra = opts.eventID ? [{ eventID: opts.eventID }] : [];
+  window.fbq(opts.custom ? 'trackCustom' : 'track', event, params, ...extra);
 }
 
 /** Add a third-party script after the page is interactive, so it never competes with LCP. */
