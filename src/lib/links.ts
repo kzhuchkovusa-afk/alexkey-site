@@ -16,9 +16,12 @@ export function companyUrl(pathOrUrl: string, page: string, button: string): str
   return url.toString();
 }
 
-/** «Get a free demo lesson» → форма GoCoding for Business. */
+/**
+ * «Get a free demo lesson» → форма на /trial-lessons (решение Константина 26.12): сначала контакты, потом уроки.
+ * `from` — место клика, форма дописывает его в источник заявки (scripts/forms.ts).
+ */
 export const demoUrl = (page: string, button: string): string =>
-  companyUrl(decisions.demoFormUrl, page, button);
+  `/trial-lessons?from=${encodeURIComponent(`${page}-${button}`)}#lessons-form`;
 
 /** «Book a 15-min call» → /call с уже выбранной услугой и местом клика. */
 export function callUrl(page: string, button: string, service?: CallTopic): string {

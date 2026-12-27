@@ -8,8 +8,11 @@
  * Sub Kit landing (25.12): ViewContent on /sub-kit, Lead on /sub-kit/thanks with the form's event_id (the server sends
  * the same Lead through the Conversions API), KitDownload (custom) on a file click, Schedule when a call is booked.
  * GA4: generate_lead { form: 'sub-kit' }, kit_download, schedule_call.
+ * Our own counter (scripts/counter.ts) works without GA4: page views and generate_lead.
  * Locally events are printed to the console instead of being sent.
  */
+
+import { countLead } from './counter';
 
 type Params = Record<string, string | number | undefined>;
 
@@ -26,6 +29,7 @@ export function track(name: string, params: Params = {}): void {
   const cfg = window.__AK;
   if (cfg?.debug) console.info('[analytics]', name, params);
   if (cfg?.ga) window.gtag('event', name, params);
+  if (name === 'generate_lead') countLead(String(params.form ?? ''));
 }
 
 /**

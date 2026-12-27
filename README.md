@@ -69,6 +69,18 @@ GA4 грузится после загрузки страницы. Событи�
   (страница и кнопка, с которой пришли).
 - Входящая метка хранится в браузере 30 дней (localStorage).
 
+### Свой счётчик (26.12)
+
+Работает без GA4 и без cookie: `src/scripts/counter.ts` → `/api/hit` → Netlify Blobs `site-stats` (превью пишут в `site-stats-preview`).
+Посмотреть: `npm run stats` или `npm run stats -- 7` (дни; нужен вход `npx netlify-cli login`).
+Не считать свой браузер: один раз открыть `https://alexkey.tech/?owner=1`.
+
+### Поиск (26.12)
+
+- Страницы уроков `/trial-lessons/<урок>`: тексты в `src/copy/lesson-pages.ts`, карта сайта и OG-картинка собираются сами.
+- `/llms.txt` собирается из текстов сайта.
+- `public/<32 знака>.txt` — открытый ключ IndexNow (Bing), не удалять.
+
 ### Лиды и реклама (25.12)
 
 - `generate_lead` (`form`: `book` | `call`) на /book/thanks и /call/booked — отметить в GA4 как key event

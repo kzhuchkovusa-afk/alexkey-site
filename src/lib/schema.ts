@@ -80,3 +80,33 @@ export function articleLd(
     inLanguage: 'en-US',
   };
 }
+
+/** One trial lesson: an open page about a free lesson plan for a teacher. */
+export function lessonLd(
+  site: URL,
+  l: { name: string; description: string; path: string; ages: string; teaches: string[]; time?: string },
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: l.name,
+    description: l.description,
+    url: new URL(l.path, site).toString(),
+    learningResourceType: 'Lesson plan',
+    typicalAgeRange: l.ages.replace('–', '-').replace('+', '-'),
+    teaches: l.teaches,
+    ...(l.time ? { timeRequired: l.time } : {}),
+    isAccessibleForFree: true,
+    inLanguage: 'en-US',
+    audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' },
+    provider: org,
+  };
+}
+
+export function breadcrumbLd(site: URL, items: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: new URL(x.path, site).toString() })),
+  };
+}

@@ -5,6 +5,7 @@ import { offers } from '../../copy/services';
 import { about } from '../../copy/about';
 import { book } from '../../copy/book';
 import { trialLessons } from '../../copy/trial-lessons';
+import { lessonPages } from '../../copy/lesson-pages';
 import { subKit } from '../../copy/subkit';
 import { isOn } from '../../lib/env';
 import { rubricLabel, visibleArticles } from '../../lib/articles';
@@ -27,6 +28,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     privacy: { kind: 'page', label: 'Privacy Policy', title: 'Privacy Policy' },
     terms: { kind: 'page', label: 'Terms of Use', title: 'Terms of Use' },
   };
+  for (const l of lessonPages) cards[`lesson-${l.id}`] = { kind: 'page', label: 'Free trial lesson', title: l.h1 };
   if (isOn('bookPage')) cards.book = { kind: 'book' };
   if (isOn('subKit')) cards['sub-kit'] = { kind: 'page', label: 'Free Emergency Sub Kit', title: subKit.hero.h1, key: 'calls out' };
   for (const o of Object.values(offers)) {
