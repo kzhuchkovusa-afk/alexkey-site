@@ -81,7 +81,8 @@ export const trialLessons = {
       name: 'Essential Robotics',
       ages: '9–10',
       topic: 'Build a Ferris wheel, add a motor and program it to spin.',
-      needs: 'LEGO Education SPIKE Essential sets and the SPIKE app.',
+      // LEGO: sales ended June 30, 2026, app support until June 30, 2031 (education.lego.com/en-us/spike-update-2026, 26.12.2026)
+      needs: 'LEGO Education SPIKE Essential sets and the SPIKE app. LEGO stopped selling the sets in June 2026, so this lesson is best if you already own them. The app is supported until June 30, 2031.',
       files: [
         { key: 'robotics-slides', label: 'Slides', note: '42 slides' },
         { key: 'robotics-script', label: 'Teacher script', note: '15 pages' },
