@@ -1,0 +1,72 @@
+---
+/**
+ * /trial-lessons/ready — after the form. The page itself is public and holds only names; each button goes through
+ * /api/lessons/file/<key>, which opens the file with the cookie from the request or sends the visitor to the form.
+ */
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/ui/Button.astro';
+import { trialLessons as t } from '../../copy/trial-lessons';
+import { callUrl } from '../../lib/links';
+
+const r = t.ready;
+---
+
+<Base title={r.title} description={t.seo.description} page="trial-lessons-ready" og="trial-lessons" noindex sticky={false}>
+  <section class="mx-auto max-w-[calc(var(--container-site)+2*var(--page-pad))] px-(--page-pad) py-12 lg:py-20">
+    <h1 class="mb-5 text-h1">{r.title}</h1>
+    <p class="mb-10 max-w-[44rem] text-lead text-body">{r.text}</p>
+    <ul class="grid gap-4 md:grid-cols-2">
+      {
+        t.lessons.map((l) => (
+          <li class="flex flex-col gap-4 rounded-card bg-mist p-5 lg:p-6">
+            <h2 class="text-h3">{l.name}</h2>
+            <p class="text-small text-slate">
+              {t.agesLabel} {l.ages}. <strong>{t.needsLabel}</strong> {l.needs}
+            </p>
+            <ul class="flex flex-col border-t border-line">
+              {l.files.map((x) => (
+                <li class="border-b border-line">
+                  <a
+                    href={`/api/lessons/file/${x.key}`}
+                    target="_blank"
+                    rel="nofollow"
+                    data-lesson-file={x.key}
+                    class="flex min-h-12 items-center justify-between gap-4 py-2 font-bold text-ink underline decoration-[1.5px] underline-offset-4 hover:decoration-2"
+                  >
+                    {x.label}
+                    <span class="text-small font-normal text-slate">{x.note}</span>
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-12 flex flex-wrap items-center gap-x-2 border-t border-line pt-6 text-[18px] text-body">
+      {r.callLead}
+      <Button href={callUrl('trial-lessons', 'ready', 'programs')} variant="text" icon="arrow" cta="trial-lessons-ready" class="text-[18px]">{r.callLabel}</Button>
+    </p>
+    <p class="mt-6 max-w-[46rem] text-caption text-slate">{t.trademarks}</p>
+  </section>
+</Base>
+
+<script>
+  import { incomingUtm, track, trackAd } from '../../scripts/analytics';
+
+  let sent = false;
+  try {
+    sent = sessionStorage.getItem('ak_lessons_sent') === '1';
+    sessionStorage.removeItem('ak_lessons_sent');
+  } catch {
+    /* private mode */
+  }
+  if (sent) {
+    track('generate_lead', { form: 'trial-lessons', source: incomingUtm()?.utm_source ?? 'direct' });
+    trackAd('Lead', { content_name: 'trial-lessons' });
+  }
+  document
+    .querySelectorAll<HTMLAnchorElement>('[data-lesson-file]')
+    .forEach((a) => a.addEventListener('click', () => track('lesson_open', { file: a.dataset.lessonFile ?? '' })));
+</script>

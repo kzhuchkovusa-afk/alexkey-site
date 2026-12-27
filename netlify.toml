@@ -53,6 +53,12 @@
   [headers.values]
     X-Robots-Tag = "noindex"
 
+# Trial lessons: the page after the form stays out of search.
+[[headers]]
+  for = "/trial-lessons/ready"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 # Sub Kit landing (ads): the pages after the form and after booking stay out of search.
 [[headers]]
   for = "/sub-kit/thanks"

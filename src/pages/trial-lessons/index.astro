@@ -1,0 +1,136 @@
+---
+/**
+ * /trial-lessons — a short form, then the lessons open on /trial-lessons/ready.
+ * The form goes to the function /api/lessons/request (saves the request, gives 30-day access); works without JS.
+ * Netlify Forms can't both receive a form and open private files, so it gets a copy from the function: the hidden form
+ * at the bottom is what Netlify finds at build time.
+ */
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/layout/Section.astro';
+import Eyebrow from '../../components/ui/Eyebrow.astro';
+import FormField from '../../components/ui/FormField.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { trialLessons as t } from '../../copy/trial-lessons';
+import { formErrors } from '../../copy/shared';
+
+const f = t.form;
+const choice =
+  'relative inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control bg-paper px-3.5 text-[16px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-field-line)] transition-colors duration-(--dur-fast) has-checked:bg-ink has-checked:text-paper has-checked:shadow-none has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink hover:bg-mist has-checked:hover:bg-ink';
+---
+
+<Base title={t.seo.title} description={t.seo.description} page="trial-lessons" og="trial-lessons" sticky={false}>
+  <section data-hero aria-labelledby="hero-title" class="bg-paper">
+    <div class="mx-auto grid max-w-[calc(var(--container-site)+2*var(--page-pad))] gap-8 px-(--page-pad) pt-8 pb-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-center lg:gap-16 lg:pt-16 lg:pb-20">
+      <div class="flex flex-col gap-4 lg:gap-6">
+        <Eyebrow>{t.eyebrow}</Eyebrow>
+        <h1 id="hero-title" class="text-h1">{t.h1}</h1>
+        <p class="max-w-[38rem] text-[18px] leading-[1.55] text-body lg:text-lead">{t.lead}</p>
+        <p class="text-small text-slate">{t.heroNote}</p>
+      </div>
+
+      <form
+        id="lessons-form"
+        method="POST"
+        action="/api/lessons/request"
+        aria-labelledby="form-title"
+        data-lessons-form
+        class="flex scroll-mt-4 flex-col gap-5 rounded-card bg-mist p-5 lg:scroll-mt-6 lg:p-7"
+      >
+        <h2 id="form-title" class="text-h3">{f.title}</h2>
+        {
+          (['form', 'server', 'access'] as const).map((code) => (
+            <p data-form-error={code} role="alert" hidden class="rounded-control bg-key-tint p-4 text-[16px] text-ink">
+              {f.errors[code]}
+            </p>
+          ))
+        }
+        <input type="hidden" name="source" value="" />
+        <p class="hidden">
+          <label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+        </p>
+        <FormField id="tl-first-name" name="first_name" label={f.firstName} autocomplete="given-name" missing={f.errors.firstName} />
+        <FormField id="tl-email" name="email" type="email" label={f.email} autocomplete="email" missing={formErrors.emailMissing} invalid={formErrors.emailInvalid} />
+        <fieldset id="tl-role" data-missing={f.errors.choose} data-group="role">
+          <legend class="mb-3 font-bold text-ink">{f.role.legend}</legend>
+          <div class="flex flex-wrap gap-2">
+            {
+              f.role.options.map((opt, i) => (
+                <label class={choice}>
+                  <input type="radio" name="role" value={opt} required={i === 0} class="size-4 accent-key" />
+                  {opt}
+                </label>
+              ))
+            }
+          </div>
+          <p id="tl-role-error" class="mt-2 text-small text-error" hidden></p>
+        </fieldset>
+        <button
+          type="submit"
+          data-cta="trial-lessons-form"
+          class="inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-control bg-key px-6 text-ui font-bold text-ink transition-[background-color] duration-(--dur-fast) ease-out hover:bg-key-press active:bg-key-press"
+        >
+          {f.submit}
+          <Icon name="arrow" size={18} />
+        </button>
+        <p class="text-caption text-slate">
+          {f.consent} <a href="/privacy" class="underline underline-offset-2 hover:text-ink">{f.privacy}</a>.{' '}
+          {f.parent.text} <a href={f.parent.href} class="underline underline-offset-2 hover:text-ink">{f.parent.link}</a>.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <Section tone="mist" labelledby="lessons-title">
+    <h2 id="lessons-title" class="mb-6 text-h2 lg:mb-8">{t.lessonsTitle}</h2>
+    <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {
+        t.lessons.map((l) => (
+          <li class="flex flex-col gap-3 rounded-card bg-paper p-5 lg:p-6">
+            <h3 class="text-h3">{l.name}</h3>
+            <p class="text-small font-bold text-slate">{t.agesLabel} {l.ages}</p>
+            <p class="text-body">{l.topic}</p>
+            <ul class="flex flex-col gap-1.5 text-[16px] text-ink">
+              {l.files.map((x) => (
+                <li class="flex gap-2">
+                  <Icon name="check" size={18} class="mt-1 shrink-0" />
+                  <span>{x.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-auto pt-2 text-small text-slate">
+              <strong>{t.needsLabel}</strong> {l.needs}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-6 max-w-[46rem] text-caption text-slate">{t.trademarks}</p>
+  </Section>
+
+  <form name="trial-lessons" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+    {['first_name', 'email', 'role', 'source', 'bot-field'].map((n) => <input name={n} tabindex="-1" aria-label={n} />)}
+  </form>
+</Base>
+
+<script>
+  import { enhanceForm } from '../../scripts/forms';
+
+  const form = document.querySelector<HTMLFormElement>('[data-lessons-form]');
+  if (form) {
+    // The thank-you page counts the request once (a reload or a second visit is not a new one).
+    enhanceForm(form, () => {
+      try {
+        sessionStorage.setItem('ak_lessons_sent', '1');
+      } catch {
+        /* private mode: no analytics, the form still goes */
+      }
+    });
+  }
+
+  const code = new URLSearchParams(location.search).get('error');
+  const message = document.querySelector<HTMLElement>(`[data-form-error="${CSS.escape(code ?? '')}"]`);
+  if (message) {
+    message.hidden = false;
+    form?.scrollIntoView();
+  }
+</script>

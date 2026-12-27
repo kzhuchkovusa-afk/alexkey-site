@@ -4,6 +4,7 @@ import { home } from '../../copy/home';
 import { offers } from '../../copy/services';
 import { about } from '../../copy/about';
 import { book } from '../../copy/book';
+import { trialLessons } from '../../copy/trial-lessons';
 import { subKit } from '../../copy/subkit';
 import { isOn } from '../../lib/env';
 import { rubricLabel, visibleArticles } from '../../lib/articles';
@@ -21,6 +22,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     services: { kind: 'page', label: 'Services', title: home.solutionTitle },
     about: { kind: 'page', label: 'About', title: about.lead.split('. Now')[0] + '.', key: '48 to 158 locations' },
     playbook: { kind: 'page', label: 'Playbook', title: 'Short breakdowns you can apply in your center today.' },
+    'trial-lessons': { kind: 'page', label: 'Free trial lessons', title: trialLessons.h1, key: 'ready to teach' },
     call: { kind: 'page', label: 'Book a 15-min call', title: "Let's see what will work in your center" },
     privacy: { kind: 'page', label: 'Privacy Policy', title: 'Privacy Policy' },
     terms: { kind: 'page', label: 'Terms of Use', title: 'Terms of Use' },

@@ -24,7 +24,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(styleguide|call\/booked|book\/thanks|sub-kit|404)(\/|$)/.test(page),
+      filter: (page) => !/\/(styleguide|call\/booked|book\/thanks|trial-lessons\/ready|sub-kit|404)(\/|$)/.test(page),
     }),
   ],
   fonts: [

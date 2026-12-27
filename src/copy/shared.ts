@@ -167,6 +167,7 @@ export const compareRows = (c: { coachCost: string; softwareCost: string; franch
 
 export const navigation = [
   { href: '/services', label: 'Services' },
+  { href: '/trial-lessons', label: 'Free lessons' },
   { href: '/about', label: 'About' },
   { href: '/playbook', label: 'Playbook' },
 ];
