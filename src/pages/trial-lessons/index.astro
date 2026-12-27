@@ -88,7 +88,7 @@ const choice =
       {
         t.lessons.map((l) => (
           <li class="flex flex-col gap-3 rounded-card bg-paper p-5 lg:p-6">
-            <h3 class="text-h3">{l.name}</h3>
+            <h3 class="text-h3"><a href={`/trial-lessons/${l.id}`} class="underline decoration-[1.5px] underline-offset-4 hover:decoration-2">{l.name}</a></h3>
             <p class="text-small font-bold text-slate">{t.agesLabel} {l.ages}</p>
             <p class="text-body">{l.topic}</p>
             <ul class="flex flex-col gap-1.5 text-[16px] text-ink">
@@ -127,6 +127,10 @@ const choice =
         /* private mode: no analytics, the form still goes */
       }
     });
+    // Which button brought the visitor here (lib/links.ts → demoUrl).
+    const from = new URLSearchParams(location.search).get('from') ?? '';
+    const source = form.querySelector<HTMLInputElement>('input[name="source"]');
+    if (source && /^[a-z0-9-]{1,60}$/.test(from)) source.value = [source.value, `button: ${from}`].filter(Boolean).join(' / ');
   }
 
   const code = new URLSearchParams(location.search).get('error');

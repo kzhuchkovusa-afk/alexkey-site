@@ -1,4 +1,5 @@
 import { entryLabel, incomingUtm, loadGa, loadPixel, track, trackAd } from './analytics';
+import { countView } from './counter';
 
 /**
  * The only site-wide JavaScript (DESIGN §12): mobile menu, sticky bar, analytics + UTM.
@@ -11,6 +12,7 @@ const COMPANY_HOST = 'profitforafterschool.com';
 
 loadGa();
 loadPixel();
+countView();
 
 /* ---------- Analytics: clicks by destination ---------- */
 
@@ -33,12 +35,7 @@ document.addEventListener(
         url.searchParams.set('utm_content', entry);
         a.href = url.toString();
       }
-      if (url.pathname.startsWith('/contact')) {
-        track('demo_lesson_click', { cta });
-        // The demo form is on the company site, so for ads the click is the conversion we can see.
-        trackAd('Contact', { content_name: 'demo-lesson' });
-      }
-      else if (url.pathname.startsWith('/programs')) track('outbound_programs', { cta });
+      if (url.pathname.startsWith('/programs')) track('outbound_programs', { cta });
       return;
     }
 
@@ -46,6 +43,9 @@ document.addEventListener(
     const path = url.pathname.replace(/\/$/, '');
     if (path === '/call') {
       track('book_call_click', { service: url.searchParams.get('service') ?? 'not-sure', cta });
+    } else if (path === '/trial-lessons' && url.hash === '#lessons-form') {
+      track('demo_lesson_click', { cta });
+      trackAd('Contact', { content_name: 'demo-lesson' });
     } else if (path === '/book') {
       track('free_book_click', { cta });
     } else if (path.startsWith('/downloads/')) {

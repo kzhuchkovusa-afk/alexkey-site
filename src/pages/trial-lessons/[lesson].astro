@@ -1,0 +1,97 @@
+---
+/** One open page per trial lesson (copy/lesson-pages.ts): what happens in class. The files open after the form. */
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/layout/Section.astro';
+import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { lessonPages, lessonPagesCopy as c, type LessonPage } from '../../copy/lesson-pages';
+import { trialLessons } from '../../copy/trial-lessons';
+import { demoUrl } from '../../lib/links';
+import { breadcrumbLd, lessonLd } from '../../lib/schema';
+
+export const getStaticPaths = () => lessonPages.map((lesson) => ({ params: { lesson: lesson.id }, props: { lesson } }));
+
+interface Props {
+  lesson: LessonPage;
+}
+const { lesson } = Astro.props;
+const pack = trialLessons.lessons.find((l) => l.id === lesson.id);
+if (!pack) throw new Error(`No files for the lesson "${lesson.id}" in copy/trial-lessons.ts`);
+const others = lessonPages.filter((l) => l.id !== lesson.id);
+const page = `lesson-${lesson.id}`;
+const path = `/trial-lessons/${lesson.id}`;
+const site = Astro.site ?? new URL('http://localhost:4321');
+const ld = [
+  lessonLd(site, { name: lesson.h1, description: lesson.seo.description, path, ages: pack.ages, teaches: lesson.learns, time: lesson.length?.iso }),
+  breadcrumbLd(site, [
+    { name: c.crumb, path: '/trial-lessons' },
+    { name: pack.name, path },
+  ]),
+];
+---
+
+<Base title={lesson.seo.title} description={lesson.seo.description} page={page} og={page} jsonld={ld}>
+  <section data-hero aria-labelledby="hero-title" class="bg-paper">
+    <div class="mx-auto flex max-w-[calc(var(--container-site)+2*var(--page-pad))] flex-col items-start gap-5 px-(--page-pad) pt-8 pb-12 lg:gap-6 lg:pt-16 lg:pb-20">
+      <p class="text-small font-semibold text-slate"><a href="/trial-lessons" class="hover:underline">{c.crumb}</a> · {pack.name}</p>
+      <h1 id="hero-title" class="max-w-[52rem] text-h1">{lesson.h1}</h1>
+      <p class="max-w-[42rem] text-[18px] leading-[1.55] text-body lg:text-lead">{lesson.lead}</p>
+      <p class="flex flex-wrap gap-x-6 gap-y-1 text-[16px] font-semibold text-ink">
+        <span>{c.agesLabel} {pack.ages}</span>
+        {lesson.length && <span>{c.lengthLabel}: {lesson.length.label}</span>}
+      </p>
+      <Button href={demoUrl(page, 'hero')} size="lg" icon="arrow" cta={`${page}-hero`} class="w-full lg:w-auto">{c.button}</Button>
+      <p class="text-small text-slate">{c.buttonNote}</p>
+    </div>
+  </section>
+
+  <Section tone="mist" pad="compact" labelledby="plan-title">
+    <h2 id="plan-title" class="mb-6 text-h2 lg:mb-8">{c.planTitle}</h2>
+    <ol class="max-w-[52rem] border-t border-line">
+      {
+        lesson.plan.map((s) => (
+          <li class="flex flex-col gap-1 border-b border-line py-4 sm:flex-row sm:justify-between sm:gap-8">
+            <div>
+              <h3 class="text-[18px] font-bold text-ink">{s.title}</h3>
+              <p class="text-body">{s.text}</p>
+            </div>
+            {s.time && <p class="shrink-0 text-[16px] font-semibold text-slate">{s.time}</p>}
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <Section pad="compact">
+    <div class="grid gap-10 lg:grid-cols-3">
+      <div>
+        <h2 class="mb-4 text-h3">{c.learnsTitle}</h2>
+        <ul class="flex flex-col gap-2 text-[16px] text-ink">
+          {lesson.learns.map((x) => <li class="flex gap-2"><Icon name="check" size={18} class="mt-1 shrink-0" /><span>{x}</span></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="mb-4 text-h3">{c.filesTitle}</h2>
+        <ul class="flex flex-col gap-2 text-[16px] text-ink">
+          {pack.files.map((x) => <li class="flex gap-2"><Icon name="check" size={18} class="mt-1 shrink-0" /><span>{x.label}</span></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="mb-4 text-h3">{c.needsTitle}</h2>
+        <p class="text-[16px] text-body">{pack.needs.charAt(0).toUpperCase() + pack.needs.slice(1)}</p>
+      </div>
+    </div>
+    <div class="mt-12 flex flex-col items-start gap-4 rounded-card bg-mist p-6 lg:flex-row lg:items-center lg:justify-between lg:p-8">
+      <p class="text-h3">{c.end}</p>
+      <Button href={demoUrl(page, 'end')} size="lg" icon="arrow" cta={`${page}-end`} class="w-full lg:w-auto">{c.button}</Button>
+    </div>
+  </Section>
+
+  <Section tone="mist" pad="compact" labelledby="other-title">
+    <h2 id="other-title" class="mb-6 text-h2">{c.otherTitle}</h2>
+    <ul class="grid gap-x-8 sm:grid-cols-2">
+      {others.map((o) => <li class="border-b border-line"><a href={`/trial-lessons/${o.id}`} class="flex min-h-14 items-center py-2 font-bold text-ink hover:underline">{o.h1}</a></li>)}
+    </ul>
+    <p class="mt-6 max-w-[46rem] text-caption text-slate">{trialLessons.trademarks}</p>
+  </Section>
+</Base>

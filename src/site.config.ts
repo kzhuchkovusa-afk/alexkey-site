@@ -47,8 +47,7 @@ export const decisions = {
   /** Подтверждение домена в Meta Business Manager: значение тега facebook-domain-verification. Пусто — тега нет. */
   metaDomainVerification: '',
 
-  /** Заявка на демо-урок — форма GoCoding for Business [предложение]. */
-  demoFormUrl: 'https://profitforafterschool.com/contact/?demo=true',
+  /** Сайт компании. Демо-урок с 26.12 — своя форма /trial-lessons (lib/links.ts → demoUrl). */
   companySite: 'https://profitforafterschool.com',
 
   /** Юрлицо оператора сайта — подвал, Privacy, Terms (ТЗ: ArgoPrep Center LLC, DBA GoCoding). */
