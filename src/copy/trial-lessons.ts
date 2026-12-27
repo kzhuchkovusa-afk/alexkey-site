@@ -112,6 +112,7 @@ export const trialLessons = {
   ready: {
     title: 'Your lessons are ready.',
     text: 'Start with the teacher script: it goes slide by slide. Come back to this page in this browser for 30 days.',
+    mailed: 'We also emailed you a link to these lessons. If you don’t see it, check your spam folder.',
     callLead: 'Want help choosing a lesson for your center?',
     callLabel: 'Book a free 15-minute call',
   },
