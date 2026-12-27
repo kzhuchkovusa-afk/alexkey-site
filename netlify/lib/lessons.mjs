@@ -20,11 +20,14 @@ export function parseRequest(form) {
   const lead = {
     first_name: text(form.get('first_name'), 80),
     email: text(form.get('email'), 254).toLowerCase(),
+    phone: text(form.get('phone'), 40),
+    website: text(form.get('website')),
     role: text(form.get('role'), 40),
     source: text(form.get('source')),
   };
   if (!lead.first_name || !ROLES.includes(lead.role)) return null;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return null;
+  if (lead.phone.replace(/\D/g, '').length < 10) return null; // the website is optional
   return lead;
 }
 

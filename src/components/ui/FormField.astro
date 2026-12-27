@@ -11,8 +11,8 @@ interface Props {
   label: string;
   type?: 'text' | 'email' | 'tel';
   autocomplete?: HTMLAttributes<'input'>['autocomplete'];
-  /** Error when empty. */
-  missing: string;
+  /** Error when empty; leave out for an optional field. */
+  missing?: string;
   /** Error when the value is wrong (email format, phone under 10 digits). */
   invalid?: string;
   class?: string;
@@ -29,7 +29,7 @@ const input =
     id={id}
     name={name}
     type={type}
-    required
+    required={Boolean(missing)}
     autocomplete={autocomplete}
     inputmode={tel ? 'tel' : undefined}
     pattern={tel ? '\\D*(\\d\\D*){10,}' : undefined}
