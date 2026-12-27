@@ -97,7 +97,7 @@ export const trialLessons = {
     email: 'Email',
     role: { legend: 'What best describes you?', options: ['Owner', 'Director or manager', 'Teacher'] },
     submit: 'Open the lessons',
-    consent: 'By sending this form, you agree that GoCoding may email you about these lessons.',
+    consent: 'By sending this form, you agree that GoCoding may email you about these lessons and our programs for kids’ centers.',
     privacy: 'Privacy Policy',
     parent: { text: 'Looking for a class for your child? Visit', link: 'gocoding.tech', href: 'https://gocoding.tech' },
     errors: {
