@@ -50,6 +50,8 @@ const choice =
         </p>
         <FormField id="tl-first-name" name="first_name" label={f.firstName} autocomplete="given-name" missing={f.errors.firstName} />
         <FormField id="tl-email" name="email" type="email" label={f.email} autocomplete="email" missing={formErrors.emailMissing} invalid={formErrors.emailInvalid} />
+        <FormField id="tl-phone" name="phone" type="tel" label={f.phone} autocomplete="tel" missing={formErrors.phoneMissing} invalid={formErrors.phoneShort} />
+        <FormField id="tl-website" name="website" label={f.website} autocomplete="url" />
         <fieldset id="tl-role" data-missing={f.errors.choose} data-group="role">
           <legend class="mb-3 font-bold text-ink">{f.role.legend}</legend>
           <div class="flex flex-wrap gap-2">
@@ -108,7 +110,7 @@ const choice =
   </Section>
 
   <form name="trial-lessons" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
-    {['first_name', 'email', 'role', 'source', 'bot-field'].map((n) => <input name={n} tabindex="-1" aria-label={n} />)}
+    {['first_name', 'email', 'phone', 'website', 'role', 'source', 'bot-field'].map((n) => <input name={n} tabindex="-1" aria-label={n} />)}
   </form>
 </Base>
 

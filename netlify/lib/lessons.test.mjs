@@ -7,7 +7,7 @@ const store = (init = {}) => {
   const m = new Map(Object.entries(init));
   return { m, setJSON: async (k, v) => void m.set(k, v), get: async (k) => m.get(k) ?? null };
 };
-const good = { first_name: 'Ann', email: 'Ann@Example.com', role: 'Owner', source: 'test' };
+const good = { first_name: 'Ann', email: 'Ann@Example.com', phone: '(201) 555-0123', role: 'Owner', source: 'test' };
 const post = (fields) =>
   new Request('https://x.test/api/lessons/request', { method: 'POST', body: new URLSearchParams(fields).toString() });
 const deps = () => ({ leads: store(), access: store(), sent: [], async sendToForms(l) { this.sent.push(l); } });
@@ -33,6 +33,8 @@ test('a good request is saved, copied to Forms and opens the lessons', async () 
   assert.equal(res.headers.get('location'), '/trial-lessons/ready');
   assert.equal([...d.leads.m.values()][0].email, 'ann@example.com');
   assert.equal(d.sent.length, 1);
+  assert.equal(d.sent[0].phone, '(201) 555-0123');
+  assert.equal(d.sent[0].website, '', 'the website may stay empty');
   assert.match(res.headers.get('set-cookie'), /HttpOnly; Secure; SameSite=Lax/);
   assert.ok(!JSON.stringify([...d.access.m]).includes(cookie.split('=')[1]), 'the token itself is not stored');
   const file = await handleFile(get(`a=1; ${cookie}`), 'py-tasks', { files, access: d.access });
@@ -43,7 +45,7 @@ test('a good request is saved, copied to Forms and opens the lessons', async () 
 });
 
 test('bad fields, a parent and a bot get nothing', async () => {
-  for (const bad of [{ email: 'nope' }, { first_name: ' ' }, { role: 'Parent' }, { 'bot-field': 'x' }]) {
+  for (const bad of [{ email: 'nope' }, { first_name: ' ' }, { role: 'Parent' }, { phone: '' }, { phone: '555-0123' }, { 'bot-field': 'x' }]) {
     const d = deps();
     const res = await handleRequest(post({ ...good, ...bad }), d);
     assert.equal(d.leads.m.size, 0);
