@@ -67,7 +67,7 @@ export const decisions = {
    * «Last updated» в Privacy и Terms (YYYY-MM-DD). Тексты составлены без юриста по стандартной практике (решение 25.12):
    * при любой правке Privacy или Terms — обновить дату.
    */
-  legalApprovedOn: '2026-12-25',
+  legalApprovedOn: '2026-12-26',
 
   /** Фото. Файлы кладём в src/assets/photos/. Дети — только со спины или с письменным согласием. */
   photos: {
