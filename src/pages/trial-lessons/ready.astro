@@ -14,7 +14,14 @@ const r = t.ready;
 <Base title={r.title} description={t.seo.description} page="trial-lessons-ready" og="trial-lessons" noindex sticky={false}>
   <section class="mx-auto max-w-[calc(var(--container-site)+2*var(--page-pad))] px-(--page-pad) py-12 lg:py-20">
     <h1 class="mb-5 text-h1">{r.title}</h1>
-    <p class="mb-10 max-w-[44rem] text-lead text-body">{r.text}</p>
+    <p class="mb-10 max-w-[44rem] text-lead text-body">
+      {r.text}
+      <span id="tl-mailed" hidden>{r.mailed}</span>
+    </p>
+    <script is:inline>
+      // ?mail=1 comes from /api/lessons/request, only when the email really went out.
+      if (new URLSearchParams(location.search).has('mail')) document.getElementById('tl-mailed').hidden = false;
+    </script>
     <ul class="grid gap-4 md:grid-cols-2">
       {
         t.lessons.map((l) => (

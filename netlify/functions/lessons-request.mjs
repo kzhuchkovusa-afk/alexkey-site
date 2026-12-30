@@ -1,11 +1,13 @@
 // POST /api/lessons/request — the /trial-lessons form. Logic: netlify/lib/lessons.mjs.
 import { getStore } from '@netlify/blobs';
 import { handleRequest } from '../lib/lessons.mjs';
+import { mailer } from '../lib/lessons-mail.mjs';
 
 export default (req) =>
   handleRequest(req, {
     leads: getStore('trial-lessons-leads'),
     access: getStore('trial-lessons-access'),
+    sendMail: mailer(process.env),
     // Netlify Forms knows the form from the hidden copy on /trial-lessons.
     sendToForms: async (lead) => {
       const res = await fetch(new URL('/trial-lessons', req.url), {

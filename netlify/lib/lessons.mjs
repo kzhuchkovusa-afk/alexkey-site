@@ -3,12 +3,14 @@
 // "trial-lessons" (manifest.json + the files). See docs/trial-lessons.md.
 // The logic takes its stores as arguments — tested in netlify/lib/lessons.test.mjs.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { lessonsMail } from './lessons-mail.mjs';
 
 export const COOKIE = 'ak_lessons';
 export const ACCESS_DAYS = 30;
 export const ROLES = ['Owner', 'Director or manager', 'Teacher'];
 const FORM_PAGE = '/trial-lessons';
 const READY_PAGE = '/trial-lessons/ready';
+const MAIL_PAUSE = 10 * 60e3; // one email to an address per 10 minutes: the form must not flood someone's mailbox
 
 const sha256 = (v) => createHash('sha256').update(v).digest('hex');
 const text = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -33,9 +35,10 @@ export function parseRequest(form) {
 
 /**
  * POST from the form. The lead is saved first; if it can't be saved, nothing is given out and the visitor is asked to
- * try again. Netlify Forms (notifications, the list in the panel) gets a copy: a failure there does not stop the lessons.
+ * try again. Netlify Forms (notifications, the list in the panel) gets a copy and the visitor gets an email with a link:
+ * a failure in either does not stop the lessons.
  */
-export async function handleRequest(req, { leads, access, sendToForms, now = Date.now() }) {
+export async function handleRequest(req, { leads, access, sendToForms, sendMail = null, now = Date.now() }) {
   let form;
   try {
     form = new URLSearchParams(await req.text());
@@ -61,8 +64,36 @@ export async function handleRequest(req, { leads, access, sendToForms, now = Dat
   } catch (e) {
     console.error('trial-lessons: Netlify Forms copy failed', e.message);
   }
+  let mailed = false;
+  try {
+    mailed = await mailLink(lead.email, new URL(`/api/lessons/open?t=${token}`, req.url).href, { access, sendMail, now });
+  } catch (e) {
+    console.error('trial-lessons: email not sent', e.code ?? e.name);
+  }
+  return redirect(mailed ? `${READY_PAGE}?mail=1` : READY_PAGE, { 'Set-Cookie': cookie(token, ACCESS_DAYS * 86400) });
+}
+
+const cookie = (token, seconds) =>
+  `${COOKIE}=${token}; Path=/api/lessons; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Lax`;
+
+async function mailLink(email, link, { access, sendMail, now }) {
+  if (!sendMail) return false;
+  const key = `mail-${sha256(email)}`;
+  const last = await access.get(key, { type: 'json', consistency: 'strong' });
+  if (last && now - last.sent < MAIL_PAUSE) return false;
+  await sendMail(email, lessonsMail({ link, days: ACCESS_DAYS }));
+  await access.setJSON(key, { sent: now });
+  return true;
+}
+
+/** GET /api/lessons/open?t=<token>: the link from the email opens the lessons on this device until the same end date. */
+export async function handleOpen(req, { access, now = Date.now() }) {
+  const token = new URL(req.url).searchParams.get('t') ?? '';
+  const grant = /^[\w-]{32}$/.test(token) ? await access.get(sha256(token), { type: 'json', consistency: 'strong' }) : null;
+  if (!grant || !(grant.expires > now)) return redirect(`${FORM_PAGE}?error=access`);
   return redirect(READY_PAGE, {
-    'Set-Cookie': `${COOKIE}=${token}; Path=/api/lessons; Max-Age=${ACCESS_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`,
+    'Set-Cookie': cookie(token, Math.floor((grant.expires - now) / 1000)),
+    'Referrer-Policy': 'no-referrer',
   });
 }
 
