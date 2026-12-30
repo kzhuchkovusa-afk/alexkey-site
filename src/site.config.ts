@@ -40,12 +40,12 @@ export const decisions = {
 
   /**
    * Meta Pixel — реклама в Facebook и Instagram (решение 25.12). ID из Meta Events Manager, только цифры.
-   * Необязательный: пусто — пикселя нет. События: PageView на всех страницах, Lead на /book/thanks и /call/booked,
+   * Необязательный: пусто — пикселя нет. События: PageView на всех страницах, Lead на /trial-lessons/ready, /book/thanks и /call/booked,
    * Contact — клик на демо-урок. С ID в Privacy появляется абзац о рекламных cookie.
    */
-  metaPixelId: '',
+  metaPixelId: '1220322544000875',
   /** Подтверждение домена в Meta Business Manager: значение тега facebook-domain-verification. Пусто — тега нет. */
-  metaDomainVerification: '',
+  metaDomainVerification: 'g6q803xrj6neqtne4gkd77x1a2kvwk',
 
   /** Сайт компании. Демо-урок с 26.12 — своя форма /trial-lessons (lib/links.ts → demoUrl). */
   companySite: 'https://profitforafterschool.com',
@@ -66,7 +66,7 @@ export const decisions = {
    * «Last updated» в Privacy и Terms (YYYY-MM-DD). Тексты составлены без юриста по стандартной практике (решение 25.12):
    * при любой правке Privacy или Terms — обновить дату.
    */
-  legalApprovedOn: '2026-12-26',
+  legalApprovedOn: '2026-12-29',
 
   /** Фото. Файлы кладём в src/assets/photos/. Дети — только со спины или с письменным согласием. */
   photos: {
